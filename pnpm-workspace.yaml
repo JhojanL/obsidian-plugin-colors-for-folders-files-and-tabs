@@ -5,5 +5,8 @@ allowBuilds:
   lefthook: false
 overrides:
   'obsidian>moment@2.29.4': 2.31.0
+  # GHSA-g3hv-75wg-m249 is fixed only in minimatch 11. Lint-tool consumers use the
+  # named minimatch/Minimatch exports, which v11 keeps; remove once their ranges allow 11.
+  'minimatch@>=7.0.0 <11.0.1': 11.0.5
 storeDir: .pnpm-store
 minimumReleaseAgeStrict: true
