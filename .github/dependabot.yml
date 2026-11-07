@@ -1,0 +1,41 @@
+version: 2
+updates:
+  # The root manifest covers the pnpm workspace, including tooling/eslint.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # Version updates wait for releases to clear pnpm's minimum release age;
+    # security updates are not delayed.
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Obsidian declarations are pinned deliberately: root types for the build,
+      # tooling/eslint for eslint-plugin-obsidianmd's exact peer.
+      - dependency-name: obsidian
+      # TypeScript and Node types follow the pinned toolchain in mise.toml.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]

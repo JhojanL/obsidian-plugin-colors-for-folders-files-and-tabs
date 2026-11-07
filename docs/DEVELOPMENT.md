@@ -34,6 +34,23 @@ index when partially staging. Pre-push runs the full gate. CI runs the same gate
 on pushes to `main` and pull requests targeting `main`. Keep host and release
 tooling outside `src/`.
 
+## Dependency updates
+
+[Dependabot](../.github/dependabot.yml) checks the pnpm workspace and pinned
+GitHub Actions weekly. It groups minor and patch updates per ecosystem, opens
+majors separately and waits three days after a release, so pnpm's
+minimum release age check passes in CI. Security updates are not delayed. It does
+not propose `obsidian` updates or major `typescript` and `@types/node` updates,
+because those follow the pinned toolchain and declarations. Node, pnpm and the
+mise version in CI are updated by hand.
+
+Review Dependabot PRs like other changes: the `build` check must pass, and lint
+rule or type changes need the same attention as manual upgrades. Run
+`mise exec -- pnpm audit` to check advisories locally. When a fix exists only
+outside a consumer's semver range, add a narrow, commented override in
+`pnpm-workspace.yaml` after checking that the consumer is compatible with the
+patched release, and remove it once upstream ranges allow that release.
+
 ## Test in Windows Obsidian
 
 Develop in WSL and deploy only to the existing synthetic **ColorsTest** vault.

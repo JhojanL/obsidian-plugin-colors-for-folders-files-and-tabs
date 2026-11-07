@@ -53,6 +53,12 @@ Do not bypass hooks, weaken assertions or suppress findings to manufacture a pas
 Run focused tests while editing and the full gate once the change is ready.
 Documentation-only changes need formatting and link checks, not new runtime tests.
 
+Dependabot (`.github/dependabot.yml`) proposes weekly grouped npm and GitHub
+Actions updates and holds back `obsidian` and major `typescript`/`@types/node`
+updates; see [dependency updates](docs/DEVELOPMENT.md#dependency-updates). Keep
+`pnpm-workspace.yaml` overrides narrow and commented, and remove them when
+upstream ranges include the fix.
+
 ## Architecture and coding
 
 - Keep `src/main.ts` focused on lifecycle registration and cleanup. Use existing boundaries: `model/`, `settings/`, `color/`, `adapters/`, and `ui/`; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
