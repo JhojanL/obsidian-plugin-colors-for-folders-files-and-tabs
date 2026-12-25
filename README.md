@@ -48,9 +48,15 @@ section to use the presentation on the right. Tab names keep the theme's styling
 
 ![Four file-backed tabs with cyan, blue, pink and yellow icons; the two README tabs have different folder colors.](assets/images/tabs_color.png)
 
-Screenshots show the October 12, 2026 build in Obsidian **1.14.4**, with dark
-appearance and synthetic **ColorsTest** content. The maintainer confirmed normal
-operation. See the [image notes](assets/images/README.md).
+Adding a color? **Suggest color** fills in a name and color that stand apart from
+your palette. Select it again for another suggestion, or enter your own.
+
+![Add color dialog after selecting Suggest color, with the name Magenta, hex color #c13ad9 and a preview filled in.](assets/images/add_color.png)
+
+The Add color screenshot shows version **0.2.0** in Obsidian **1.16.2**. The others
+show the October 12, 2026 build in Obsidian **1.14.4**, where the maintainer confirmed
+normal operation. All use dark appearance and synthetic **ColorsTest** content. See
+the [image notes](assets/images/README.md).
 
 ## First use
 
