@@ -5,7 +5,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
-      day: monday
+      day: friday
     # Version updates wait for releases to clear pnpm's minimum release age;
     # security updates are not delayed.
     cooldown:
@@ -30,7 +30,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
-      day: monday
+      day: friday
     cooldown:
       default-days: 3
     commit-message:

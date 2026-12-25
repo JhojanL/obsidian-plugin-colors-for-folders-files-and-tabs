@@ -24,7 +24,7 @@ for this repository's tooling, settings protection and desktop MVP scope.
 
 ## Build and tests
 
-Use the pinned tools through mise: Node **24.21.0**, pnpm **12.8.1**, TypeScript
+Use the pinned tools through mise: Node **24.21.0**, pnpm **12.22.0**, TypeScript
 **6.0.3**. Keep `packageManager` aligned with `mise.toml`, preserve exact pins and
 `pnpm-lock.yaml`, and keep the isolated `tooling/eslint/` workspace.
 
@@ -53,11 +53,11 @@ Do not bypass hooks, weaken assertions or suppress findings to manufacture a pas
 Run focused tests while editing and the full gate once the change is ready.
 Documentation-only changes need formatting and link checks, not new runtime tests.
 
-Dependabot (`.github/dependabot.yml`) proposes weekly grouped npm and GitHub
-Actions updates and holds back `obsidian` and major `typescript`/`@types/node`
+Dependabot (`.github/dependabot.yml`) proposes grouped npm and GitHub Actions
+updates every Friday and holds back `obsidian` and major `typescript`/`@types/node`
 updates; see [dependency updates](docs/DEVELOPMENT.md#dependency-updates). Keep
-`pnpm-workspace.yaml` overrides narrow and commented, and remove them when
-upstream ranges include the fix.
+`pnpm-workspace.yaml` overrides narrow and commented, update them by hand and
+remove them when upstream ranges include the fix.
 
 ## Architecture and coding
 
