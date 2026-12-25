@@ -2,10 +2,9 @@
 
 ## [0.2.0](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/compare/0.1.1...0.2.0) (2026-12-25)
 
-
 ### Features
 
-* suggest distinct named colors in Add color ([#19](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/issues/19)) ([737dba9](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/commit/737dba9a9cf464c5e58bc6b4080d93ba4aa5c10e))
+- suggest distinct named colors in Add color ([#19](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/issues/19)) ([737dba9](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/commit/737dba9a9cf464c5e58bc6b4080d93ba4aa5c10e))
 
 ## [0.1.1](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/compare/0.1.0...0.1.1) (2026-10-13)
 
