@@ -162,8 +162,10 @@ manual-test artifact hash were not separately recorded.
 
 The plugin is now published in the
 [community directory](https://community.obsidian.md/plugins/colors-for-folders-files-and-tabs)
-with **Review: Passed**. The `0.1.1` hosted release passed its build, attestation,
+with **Review: Passed**. The `0.2.0` hosted release passed its build, attestation,
 publication and label-update steps; see [release status](RELEASE.md#current-status).
-Independent verification of downloaded assets remains **awaiting-manual**.
+Attestation verification of the downloaded assets passed on 2026-12-25. That day the
+maintainer also updated to `0.2.0` through Obsidian's community plugins and confirmed
+that it works; the app version, theme and individual checks were not recorded.
 These results do not extend the native-test scope recorded above. The folder
 chooser still enumerates folder metadata when searching.

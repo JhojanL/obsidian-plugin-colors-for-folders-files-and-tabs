@@ -14,15 +14,17 @@ The maintainer configured GitHub Actions and the `RELEASE_PLEASE_TOKEN` secret.
 The plugin is published in the [Obsidian community directory](https://community.obsidian.md/plugins/colors-for-folders-files-and-tabs),
 where its review status is **Passed**. Initial submission is complete.
 
-Release PR #4 is merged, and [0.1.1](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/releases/tag/0.1.1)
+Release PR #20 is merged, and [0.2.0](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/releases/tag/0.2.0)
 is published with `main.js`, `manifest.json` and `styles.css`. The
-[hosted release run](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/actions/runs/38340851730)
+[hosted release run](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/actions/runs/51823216558)
 passed checks, created attestations, published the assets and updated the release
-PR label. GitHub records publication at `2026-10-13T03:16:21Z` (October 12 in Lima).
+PR label. GitHub records publication at `2026-12-25T17:39:37Z`.
 
-Independent verification of downloaded assets with `gh attestation verify` remains
-**awaiting-manual**. Token expiry, form previews and notification delivery remain
-unverified. These checks are separate from the passed Obsidian review.
+On 2026-12-25, `gh attestation verify` (GitHub CLI 2.108.0) passed for the three
+downloaded assets of both `0.1.1` and `0.2.0`; see
+[artifact attestations](#artifact-attestations). Token expiry, form previews and
+notification delivery remain unverified. These checks are separate from the passed
+Obsidian review.
 
 ## GitHub configuration
 
@@ -96,7 +98,7 @@ Initial publication and bootstrap are complete. The maintainer published
 from commit `9d23704ad0e53b5ea4997ffa5d86d3b42c2d758b`. PR #2 configured that
 commit as `bootstrap-sha` before Release Please was enabled.
 
-The version baseline has since advanced to `0.1.1`. Release Please updates it in
+The version baseline has since advanced to `0.2.0`. Release Please updates it in
 release PRs; do not reset it to `0.1.0` or repeat initial tagging. The configuration
 still contains `bootstrap-sha`; its removal remains a separate maintenance change
 now that the first generated release is published. See the official
@@ -113,7 +115,9 @@ now that the first generated release is published. See the official
 2. Review the proposed version, changelog, dates and minimum-app mapping. The
    preparation workflow synchronizes and formats version files and `CHANGELOG.md`.
    It also finds an existing open release PR on unchanged reruns, so interrupted synchronization
-   can finish. Wait for **build** on the final generated commit and complete any
+   can finish. If Release Please reports a new or updated PR that the workflow cannot
+   find after several attempts, the run fails; rerun it before merging. Wait for
+   **build** on the final generated commit and complete any
    [required native checks](TESTING.md#when-native-checks-are-needed).
 3. Merge that release PR when ready to publish. The **Release** workflow requires
    the repository's release branch and `autorelease: pending` label, checks out
@@ -167,6 +171,14 @@ The repair is merged and publication succeeded; no further repair of that PR is 
 Local verification passed the full gate (282 plugin tests and both release-tooling
 test files), Actionlint 1.7.12 and eight simulated publication/recovery scenarios.
 Three branch regression checks failed before the fix and passed afterwards.
+
+Release PR #20 (`0.2.0`) initially missed the same synchronization and failed
+**build**. The lookup filtered with `gh pr list --label`, which queries GitHub's
+search index, and ran before the new PR was indexed. Rerunning preparation repaired
+the PR. The lookup now reads open PRs directly, matches the label itself and retries
+when a PR was just prepared. Local tests cover these cases with a stub `gh`; the
+next generated release PR will be the first hosted run of the new lookup.
+
 Hosted publication results are linked under [current status](#current-status).
 Do not create live tags or releases merely to test automation.
 
@@ -185,9 +197,12 @@ gh attestation verify manifest.json --repo JhojanL/obsidian-plugin-colors-for-fo
 gh attestation verify styles.css --repo JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs
 ```
 
-Hosted attestation creation passed for `0.1.1`. Independent verification of its
-downloaded assets remains **awaiting-manual**. The earlier `0.1.0` assets were not
-attested by this workflow. Keep published assets and tags unchanged, and verify
+The command needs a GitHub CLI version that includes `gh attestation`; 2.46.0 does not.
+
+Hosted attestation creation passed for `0.1.1` and `0.2.0`. Verification of their
+downloaded assets passed on 2026-12-25, also when restricted to `release.yml`, the
+tagged commit and GitHub-hosted runners. An altered `main.js` was rejected. The
+earlier `0.1.0` assets were not attested by this workflow. Keep published assets and tags unchanged, and verify
 the downloaded bytes rather than a local rebuild.
 
 ## Obsidian submission
