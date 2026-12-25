@@ -60,6 +60,10 @@ Keep these settings when maintaining the repository:
   does not enable alerts or security updates. Dependabot PRs use the same
   **build** requirement as other PRs, and their `chore`/`ci` commits do not
   trigger a release.
+- **Secret protection:** under **Settings → Advanced Security**, keep **Secret
+  scanning** and **Push protection** enabled. If an alert reports a real secret,
+  such as `RELEASE_PLEASE_TOKEN`, revoke and replace it first; removing it from the
+  code or history does not make it safe again.
 - **Private security reports:** enable **Settings → Advanced Security → Private
   vulnerability reporting**. Keep the issue chooser's private-report URL pointed
   at this repository's `/security/advisories/new`; preview it and the custom form.
