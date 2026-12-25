@@ -5,8 +5,13 @@ import {
 	type TextComponent,
 } from 'obsidian';
 import { readMode } from '../adapters/appearance';
-import { suggestColors } from '../color/suggest';
-import { nextColorName } from '../model/palette-validation';
+import { suggestColors, type ColorSuggestion } from '../color/suggest';
+import type { AppearanceMode } from '../color/variants';
+import {
+	nextColorName,
+	uniqueColorName,
+	type SeedHexResolver,
+} from '../model/palette-validation';
 import {
 	THEME_COLOR_TOKENS,
 	type ColorSeed,
@@ -24,6 +29,7 @@ export class ColorEditor extends ColorModal {
 	private name = '';
 	private hex = '#8b6cef';
 	private seedChanged = false;
+	private suggestedName: string | null = null;
 	private draft: PaletteColor | null = null;
 
 	/** workflow persists validated drafts; original supplies a stable ID and optional theme seed for editing. */
@@ -34,6 +40,22 @@ export class ColorEditor extends ColorModal {
 		super(workflow);
 		this.id = original?.id ?? `custom-${crypto.randomUUID()}`;
 		this.name = original?.name ?? '';
+	}
+
+	/** Step past the current draft so repeated requests cycle through the ranking for mode. */
+	private nextSuggestion(
+		resolveSeedHex: SeedHexResolver,
+		mode: AppearanceMode | null,
+	): ColorSuggestion | undefined {
+		const suggestions = suggestColors(
+			this.workflow.store.settings.palette.map((color) => color.seed),
+			resolveSeedHex,
+			mode,
+		);
+		const current = suggestions.findIndex(
+			({ hex }) => hex === this.hex.trim().toLowerCase(),
+		);
+		return suggestions[(current + 1) % suggestions.length];
 	}
 
 	onOpen(): void {
@@ -135,36 +157,34 @@ export class ColorEditor extends ColorModal {
 				validate(),
 			),
 		);
+		/** Fill in the next suggestion, replacing only a blank or previously suggested name. */
+		const applySuggestion = (): void => {
+			const suggestion = this.nextSuggestion(
+				resolveSeedHex,
+				readMode(sample.ownerDocument),
+			);
+			if (!suggestion) {
+				hexError.setText(
+					'No unused suggestion found. Choose a color manually.',
+				);
+				return;
+			}
+			if (!this.name.trim() || this.name === this.suggestedName) {
+				const palette = this.workflow.store.settings.palette;
+				this.suggestedName = suggestion.name
+					? uniqueColorName(palette, suggestion.name)
+					: nextColorName(palette);
+				this.name = this.suggestedName;
+				nameInput!.setValue(this.name);
+			}
+			setHex(suggestion.hex);
+		};
 		const actions = new Setting(this.contentEl);
-		let suggestedName: string | undefined;
 		if (!this.original)
 			actions.addButton((button) => {
 				button.buttonEl.addClass('cfft-suggest-color');
 				button.setButtonText('Suggest color').onClick(() => {
-					const palette = this.workflow.store.settings.palette;
-					const suggestions = suggestColors(
-						palette.map((color) => color.seed),
-						resolveSeedHex,
-						readMode(sample.ownerDocument),
-					);
-					// Step past the current draft so repeated clicks cycle through the ranking.
-					const current = suggestions.findIndex(
-						({ hex }) => hex === this.hex.trim().toLowerCase(),
-					);
-					const suggestion =
-						suggestions[(current + 1) % suggestions.length];
-					if (!suggestion) {
-						hexError.setText(
-							'No unused suggestion found. Choose a color manually.',
-						);
-						return;
-					}
-					if (!this.name.trim() || this.name === suggestedName) {
-						suggestedName = nextColorName(palette, suggestion.name);
-						this.name = suggestedName;
-						nameInput!.setValue(this.name);
-					}
-					setHex(suggestion.hex);
+					applySuggestion();
 					button.buttonEl.focus();
 				});
 			});

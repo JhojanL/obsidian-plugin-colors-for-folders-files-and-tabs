@@ -73,7 +73,7 @@ function isThemeToken(seed: ColorSeed): seed is ThemeColorToken {
 }
 
 /** Measure straight-line OKLab distance. */
-function distance(left: Lab, right: Lab): number {
+function labDistance(left: Lab, right: Lab): number {
 	return Math.hypot(
 		left[0] - right[0],
 		left[1] - right[1],
@@ -103,8 +103,8 @@ function render(dark: string, light = dark): Rendered | null {
 /** Measure left and right in whichever appearance makes them look most alike. */
 function separation(left: Rendered, right: Rendered): number {
 	return Math.min(
-		distance(left.dark, right.dark),
-		distance(left.light, right.light),
+		labDistance(left.dark, right.dark),
+		labDistance(left.light, right.light),
 	);
 }
 
@@ -113,7 +113,7 @@ function nearest(color: Rendered, palette: readonly Rendered[]): number {
 	return Math.min(...palette.map((entry) => separation(color, entry)));
 }
 
-/** Render suggestions once, dropping any that cannot be displayed. */
+/** Pair suggestions with their rendered colors, dropping any that cannot be displayed. */
 function candidates(suggestions: readonly ColorSuggestion[]): Candidate[] {
 	return suggestions.flatMap((suggestion) => {
 		const rendered = render(suggestion.hex);

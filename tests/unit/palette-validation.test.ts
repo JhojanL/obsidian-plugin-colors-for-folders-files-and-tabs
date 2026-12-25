@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSettings } from '../../src/model/settings';
-import { nextColorName } from '../../src/model/palette-validation';
+import {
+	nextColorName,
+	uniqueColorName,
+} from '../../src/model/palette-validation';
 import type { PaletteColor } from '../../src/model/types';
 import { SettingsStore } from '../../src/settings/store';
 import { readColorDraft } from '../../src/ui/color-draft';
@@ -40,21 +43,18 @@ describe('suggested color names', () => {
 		{ names: ['Red'], expected: 'Sky' },
 		{ names: [' SKY '], expected: 'Sky 2' },
 		{ names: ['Sky', 'sky 2', 'Sky 4'], expected: 'Sky 3' },
-	])(
-		'prefers a given name as $expected for $names',
-		({ names, expected }) => {
-			expect(
-				nextColorName(
-					names.map((name, index) => ({
-						id: String(index),
-						name,
-						seed: '#123456',
-					})),
-					'Sky',
-				),
-			).toBe(expected);
-		},
-	);
+	])('keeps Sky unique as $expected for $names', ({ names, expected }) => {
+		expect(
+			uniqueColorName(
+				names.map((name, index) => ({
+					id: String(index),
+					name,
+					seed: '#123456',
+				})),
+				'Sky',
+			),
+		).toBe(expected);
+	});
 });
 
 describe('palette-wide draft validation', () => {
