@@ -54,6 +54,16 @@ Keep these settings when maintaining the repository:
   tag/merged-release-PR publication workflow. Changing the variable does not start
   a run; use **Actions → Prepare release PR → Run workflow** on `main`, or let the
   next push to `main` trigger it.
+- **Dependabot:** under **Settings → Advanced Security**, enable **Dependency
+  graph**, **Dependabot alerts** and **Dependabot security updates**. Version
+  updates come from [dependabot.yml](../.github/dependabot.yml); the file alone
+  does not enable alerts or security updates. Dependabot PRs use the same
+  **build** requirement as other PRs, and their `chore`/`ci` commits do not
+  trigger a release.
+- **Secret protection:** under **Settings → Advanced Security**, keep **Secret
+  scanning** and **Push protection** enabled. If an alert reports a real secret,
+  such as `RELEASE_PLEASE_TOKEN`, revoke and replace it first; removing it from the
+  code or history does not make it safe again.
 - **Private security reports:** enable **Settings → Advanced Security → Private
   vulnerability reporting**. Keep the issue chooser's private-report URL pointed
   at this repository's `/security/advisories/new`; preview it and the custom form.
