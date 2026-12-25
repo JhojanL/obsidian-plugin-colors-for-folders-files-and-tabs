@@ -162,7 +162,7 @@ manual-test artifact hash were not separately recorded.
 
 The plugin is now published in the
 [community directory](https://community.obsidian.md/plugins/colors-for-folders-files-and-tabs)
-with **Review: Passed**. The `0.1.1` hosted release passed its build, attestation,
+with **Review: Passed**. The `0.2.0` hosted release passed its build, attestation,
 publication and label-update steps; see [release status](RELEASE.md#current-status).
 Independent verification of downloaded assets remains **awaiting-manual**.
 These results do not extend the native-test scope recorded above. The folder
