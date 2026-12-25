@@ -20,9 +20,11 @@ is published with `main.js`, `manifest.json` and `styles.css`. The
 passed checks, created attestations, published the assets and updated the release
 PR label. GitHub records publication at `2026-12-25T17:39:37Z`.
 
-Independent verification of downloaded assets with `gh attestation verify` remains
-**awaiting-manual**. Token expiry, form previews and notification delivery remain
-unverified. These checks are separate from the passed Obsidian review.
+On 2026-12-25, `gh attestation verify` (GitHub CLI 2.108.0) passed for the three
+downloaded assets of both `0.1.1` and `0.2.0`; see
+[artifact attestations](#artifact-attestations). Token expiry, form previews and
+notification delivery remain unverified. These checks are separate from the passed
+Obsidian review.
 
 ## GitHub configuration
 
@@ -195,9 +197,12 @@ gh attestation verify manifest.json --repo JhojanL/obsidian-plugin-colors-for-fo
 gh attestation verify styles.css --repo JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs
 ```
 
-Hosted attestation creation passed for `0.1.1` and `0.2.0`. Independent verification
-of their downloaded assets remains **awaiting-manual**. The earlier `0.1.0` assets were not
-attested by this workflow. Keep published assets and tags unchanged, and verify
+The command needs a GitHub CLI version that includes `gh attestation`; 2.46.0 does not.
+
+Hosted attestation creation passed for `0.1.1` and `0.2.0`. Verification of their
+downloaded assets passed on 2026-12-25, also when restricted to `release.yml`, the
+tagged commit and GitHub-hosted runners. An altered `main.js` was rejected. The
+earlier `0.1.0` assets were not attested by this workflow. Keep published assets and tags unchanged, and verify
 the downloaded bytes rather than a local rebuild.
 
 ## Obsidian submission
