@@ -100,6 +100,7 @@ async function deploy() {
 		if (error.code !== 'EEXIST') throw error;
 		throw new Error(
 			'A deployment is already running. If it was interrupted, remove .dev-deploy.lock after checking that it has stopped.',
+			{ cause: error },
 		);
 	}
 	let buildDir;
