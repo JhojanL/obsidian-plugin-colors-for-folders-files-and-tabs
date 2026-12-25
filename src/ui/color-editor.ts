@@ -4,6 +4,14 @@ import {
 	type ColorComponent,
 	type TextComponent,
 } from 'obsidian';
+import { readMode } from '../adapters/appearance';
+import { suggestColors, type ColorSuggestion } from '../color/suggest';
+import type { AppearanceMode } from '../color/variants';
+import {
+	nextColorName,
+	uniqueColorName,
+	type SeedHexResolver,
+} from '../model/palette-validation';
 import {
 	THEME_COLOR_TOKENS,
 	type ColorSeed,
@@ -21,6 +29,7 @@ export class ColorEditor extends ColorModal {
 	private name = '';
 	private hex = '#8b6cef';
 	private seedChanged = false;
+	private suggestedName: string | null = null;
 	private draft: PaletteColor | null = null;
 
 	/** workflow persists validated drafts; original supplies a stable ID and optional theme seed for editing. */
@@ -33,6 +42,22 @@ export class ColorEditor extends ColorModal {
 		this.name = original?.name ?? '';
 	}
 
+	/** Step past the current draft so repeated requests cycle through the ranking for mode. */
+	private nextSuggestion(
+		resolveSeedHex: SeedHexResolver,
+		mode: AppearanceMode | null,
+	): ColorSuggestion | undefined {
+		const suggestions = suggestColors(
+			this.workflow.store.settings.palette.map((color) => color.seed),
+			resolveSeedHex,
+			mode,
+		);
+		const current = suggestions.findIndex(
+			({ hex }) => hex === this.hex.trim().toLowerCase(),
+		);
+		return suggestions[(current + 1) % suggestions.length];
+	}
+
 	onOpen(): void {
 		super.onOpen();
 		this.setTitle(this.original ? 'Edit color' : 'Add color');
@@ -40,11 +65,13 @@ export class ColorEditor extends ColorModal {
 		let hexInput: TextComponent;
 		let picker: ColorComponent;
 		let apply: ButtonComponent;
+		let suggestionStatus: HTMLElement | undefined;
 		let validate = (_showErrors = false): void => {};
 		/** Route picker or hex value through the same validator and synchronize valid picker values. */
 		const setHex = (value: string): void => {
 			this.seedChanged = true;
 			this.hex = value;
+			suggestionStatus?.setText('');
 			hexInput.setValue(value);
 			const result = readColorDraft(this.id, this.name, value);
 			if (!result.hexError) picker.setValue(value.trim());
@@ -101,6 +128,12 @@ export class ColorEditor extends ColorModal {
 			attr: { 'aria-hidden': 'true' },
 		});
 		const label = sample.createSpan({ text: 'Folder preview' });
+		// Focus stays on the button, so screen readers need the filled-in values announced.
+		if (!this.original)
+			suggestionStatus = this.contentEl.createDiv({
+				cls: 'cfft-suggestion-status cfft-visually-hidden',
+				attr: { role: 'status', 'aria-atomic': 'true' },
+			});
 		this.contentEl.createEl('p', {
 			cls: 'setting-item-description',
 			text: 'Preview adjusts the color for this appearance. Descendants use subtle variations.',
@@ -132,7 +165,43 @@ export class ColorEditor extends ColorModal {
 				validate(),
 			),
 		);
-		const actions = new Setting(this.contentEl)
+		/** Fill in the next suggestion, replacing only a blank or previously suggested name. */
+		const applySuggestion = (): void => {
+			const suggestion = this.nextSuggestion(
+				resolveSeedHex,
+				readMode(sample.ownerDocument),
+			);
+			if (!suggestion) {
+				hexError.setText(
+					'No unused suggestion found. Choose a color manually.',
+				);
+				return;
+			}
+			let description = suggestion.name ?? 'color';
+			if (!this.name.trim() || this.name === this.suggestedName) {
+				const palette = this.workflow.store.settings.palette;
+				this.suggestedName = suggestion.name
+					? uniqueColorName(palette, suggestion.name)
+					: nextColorName(palette);
+				this.name = this.suggestedName;
+				description = this.suggestedName;
+				nameInput!.setValue(this.name);
+			}
+			setHex(suggestion.hex);
+			suggestionStatus?.setText(
+				`Suggested ${description}, ${suggestion.hex}.`,
+			);
+		};
+		const actions = new Setting(this.contentEl);
+		if (!this.original)
+			actions.addButton((button) => {
+				button.buttonEl.addClass('cfft-suggest-color');
+				button.setButtonText('Suggest color').onClick(() => {
+					applySuggestion();
+					button.buttonEl.focus();
+				});
+			});
+		actions
 			.addButton((button) =>
 				button.setButtonText('Cancel').onClick(() => this.close()),
 			)

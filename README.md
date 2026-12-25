@@ -29,6 +29,8 @@ For updates or manual installation, see the [user guide](docs/USER_GUIDE.md#inst
 ## Features
 
 - A named palette with built-in colors, custom hex values and a color picker.
+  **Suggest color** offers a named color that stands apart from your palette in
+  light and dark.
 - Folder colors that flow to files and subfolders, with subtle variations.
 - Separate controls for file explorer icons, file explorer names and tab icons.
 - Quick access through folder menus, settings and the command palette.

@@ -13,6 +13,34 @@ function nameKey(name: string): string {
 	return name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
 }
 
+/** Append the lowest number, from first upward, that leaves base unused in palette. */
+function numberedName(
+	palette: readonly PaletteColor[],
+	base: string,
+	first: number,
+): string {
+	const names = new Set(palette.map((color) => nameKey(color.name)));
+	let number = first;
+	while (names.has(nameKey(`${base} ${number}`))) number++;
+	return `${base} ${number}`;
+}
+
+/** Choose the lowest unused Color number in palette, for colors without a descriptive name. */
+export function nextColorName(palette: readonly PaletteColor[]): string {
+	return numberedName(palette, 'Color', 1);
+}
+
+/** Keep name when palette has no equivalent; otherwise number it, starting at 2. */
+export function uniqueColorName(
+	palette: readonly PaletteColor[],
+	name: string,
+): string {
+	const key = nameKey(name);
+	return palette.some((color) => nameKey(color.name) === key)
+		? numberedName(palette, name, 2)
+		: name;
+}
+
 /** Normalize value to an opaque six-digit hex key; null and unresolved theme tokens have no key. */
 function hexKey(value: string | null): string | null {
 	const seed = readColorSeed(value?.trim());

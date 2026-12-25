@@ -11,7 +11,9 @@ export const THEME_COLOR_TOKENS = [
 	'--color-pink',
 ] as const;
 
-export type ColorSeed = (typeof THEME_COLOR_TOKENS)[number] | `#${string}`;
+export type ThemeColorToken = (typeof THEME_COLOR_TOKENS)[number];
+
+export type ColorSeed = ThemeColorToken | `#${string}`;
 
 export interface PaletteColor {
 	readonly id: string;

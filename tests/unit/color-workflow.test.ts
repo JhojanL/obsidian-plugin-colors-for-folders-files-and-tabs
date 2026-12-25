@@ -80,6 +80,173 @@ function input(name: string, value: string): HTMLInputElement {
 }
 
 describe('custom color input', () => {
+	it('shows Suggest color only in Add color, before Cancel and the Apply CTA', async () => {
+		const { workflow, store } = await fixture();
+		workflow.editColor();
+		const actions = requireElement(document, '.cfft-dialog-actions');
+		expect(
+			[...actions.querySelectorAll('button')].map(
+				(element) => element.textContent,
+			),
+		).toEqual(['Suggest color', 'Cancel', 'Apply']);
+		expect(button('Suggest color').classList.contains('mod-cta')).toBe(
+			false,
+		);
+		expect(button('Apply').classList.contains('mod-cta')).toBe(true);
+		expect(
+			[...actions.querySelectorAll('button')].map(
+				(element) => element.tabIndex,
+			),
+		).toEqual([0, 0, 0]);
+		button('Cancel').click();
+		workflow.editColor(store.settings.palette[0]);
+		expect(
+			[...document.querySelectorAll('.cfft-dialog-actions button')].map(
+				(element) => element.textContent,
+			),
+		).toEqual(['Cancel', 'Apply']);
+	});
+	it('fills a blank name, synchronizes hex/picker/preview, retains focus and saves only on Apply', async () => {
+		const { workflow, store, storage } = await fixture();
+		workflow.editColor();
+		const name = input('Color name', '  ');
+		const suggest = button('Suggest color');
+		suggest.focus();
+		suggest.click();
+		const hex = requireElement<HTMLInputElement>(
+			document,
+			'[aria-label="Hex color"]',
+		);
+		const picker = requireElement<HTMLInputElement>(
+			document,
+			'[aria-label="Color picker"]',
+		);
+		expect(name.value).toBe('Magenta');
+		expect(hex.value).toBe('#c13ad9');
+		expect(picker.value).toBe(hex.value);
+		for (const control of [name, hex, picker])
+			expect(control.getAttribute('aria-invalid')).toBe('false');
+		expect(document.activeElement).toBe(suggest);
+		expect(document.querySelector('.cfft-color-preview')?.textContent).toBe(
+			'Magenta',
+		);
+		expect(button('Apply').disabled).toBe(false);
+		expect(storage.saveData).not.toHaveBeenCalled();
+		button('Apply').click();
+		await store.flush();
+		const saved = store.settings.palette.find(
+			(color) => color.name === 'Magenta',
+		);
+		expect(saved?.id).toMatch(/^custom-/);
+		expect(saved?.seed).toBe('#c13ad9');
+		expect(storage.saves[0]?.palette).toEqual(store.settings.palette);
+		expect(document.querySelector('.cfft-modal')).toBeNull();
+	});
+	it('changes the color and its generated name together on every click, then starts over', async () => {
+		const { workflow } = await fixture();
+		workflow.editColor();
+		const name = input('Color name', '');
+		const hex = requireElement<HTMLInputElement>(
+			document,
+			'[aria-label="Hex color"]',
+		);
+		const seen = Array.from({ length: 16 }, () => {
+			button('Suggest color').click();
+			expect(button('Apply').disabled).toBe(false);
+			return `${name.value} ${hex.value}`;
+		});
+		expect(new Set(seen).size).toBe(15);
+		expect(seen[15]).toBe(seen[0]);
+	});
+	it('preserves typed names both before and after a suggestion and announces name conflicts', async () => {
+		const { workflow } = await fixture();
+		workflow.editColor();
+		const name = input('Color name', '  My chosen name  ');
+		button('Suggest color').click();
+		expect(name.value).toBe('  My chosen name  ');
+		input('Color name', '');
+		button('Suggest color').click();
+		expect(name.value).toBe('Sky');
+		input('Color name', ' red ');
+		button('Suggest color').click();
+		expect(name.value).toBe(' red ');
+		expect(name.getAttribute('aria-invalid')).toBe('true');
+		expect(
+			document
+				.getElementById(name.getAttribute('aria-describedby')!)
+				?.getAttribute('role'),
+		).toBe('status');
+		expect(document.body.textContent).toContain(
+			'A color named "Red" already exists.',
+		);
+		expect(button('Apply').disabled).toBe(true);
+	});
+	it('skips existing custom colors and numbers a suggested name that is already taken', async () => {
+		const { workflow } = await fixture({
+			...defaultSettings(),
+			palette: [
+				...defaultSettings().palette,
+				{ id: 'same-color', name: 'Berry', seed: '#c13ad9' },
+				{ id: 'same-name', name: 'sky', seed: '#111111' },
+			],
+		});
+		workflow.editColor();
+		const name = input('Color name', '');
+		button('Suggest color').click();
+		expect(name.value).toBe('Sky 2');
+		expect(
+			requireElement<HTMLInputElement>(
+				document,
+				'[aria-label="Hex color"]',
+			).value,
+		).toBe('#32aef5');
+	});
+	it('announces each suggestion and clears it once the color is edited by hand', async () => {
+		const { workflow } = await fixture();
+		workflow.editColor();
+		const status = requireElement(document, '.cfft-suggestion-status');
+		expect(status.getAttribute('role')).toBe('status');
+		expect(status.textContent).toBe('');
+		button('Suggest color').click();
+		expect(status.textContent).toBe('Suggested Magenta, #c13ad9.');
+		button('Suggest color').click();
+		expect(status.textContent).toBe('Suggested Sky, #32aef5.');
+		input('Hex color', '#123456');
+		expect(status.textContent).toBe('');
+		// A typed name stays in the field, so the announcement describes the color instead.
+		const name = input('Color name', 'Client work');
+		button('Suggest color').click();
+		expect(name.value).toBe('Client work');
+		expect(status.textContent).toBe('Suggested Magenta, #c13ad9.');
+	});
+	it('announces the numbered name when a suggested name is taken', async () => {
+		const { workflow } = await fixture({
+			...defaultSettings(),
+			palette: [
+				...defaultSettings().palette,
+				{ id: 'same-name', name: 'magenta', seed: '#111111' },
+			],
+		});
+		workflow.editColor();
+		button('Suggest color').click();
+		expect(
+			requireElement(document, '.cfft-suggestion-status').textContent,
+		).toBe('Suggested Magenta 2, #c13ad9.');
+	});
+	it('uses live theme values in the active appearance', async () => {
+		const { workflow } = await fixture();
+		document.body.classList.add('theme-dark');
+		cleanups.push(() => document.body.classList.remove('theme-dark'));
+		workflow.editColor();
+		setHostStyles(requireElement(document, '.cfft-color-preview'), {
+			'--color-cyan': '#c13ad9',
+		});
+		const name = input('Color name', '');
+		button('Suggest color').click();
+		expect(name.value).toBe('Sky');
+		expect(button('Apply').disabled).toBe(false);
+	});
+
 	it.each(['#abc', '#12GG00', '#12345678', 'var(--color-red)', ''])(
 		'rejects invalid hex %j without accepting alternate CSS syntax',
 		(hex) => {

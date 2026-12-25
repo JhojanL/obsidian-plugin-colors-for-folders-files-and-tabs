@@ -277,8 +277,17 @@
 	margin-block-start: var(--size-4-3);
 }
 
+/* The row has no label, but the host's empty label column still reserves a margin. */
+.cfft-dialog-actions .setting-item-info {
+	display: none;
+}
+
 .cfft-dialog-actions .setting-item-control {
 	width: 100%;
+}
+
+.cfft-dialog-actions .cfft-suggest-color {
+	margin-inline-end: auto;
 }
 
 .cfft-reference-list {

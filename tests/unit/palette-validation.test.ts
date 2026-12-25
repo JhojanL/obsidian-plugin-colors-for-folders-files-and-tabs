@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSettings } from '../../src/model/settings';
+import {
+	nextColorName,
+	uniqueColorName,
+} from '../../src/model/palette-validation';
 import type { PaletteColor } from '../../src/model/types';
 import { SettingsStore } from '../../src/settings/store';
 import { readColorDraft } from '../../src/ui/color-draft';
@@ -11,6 +15,47 @@ const palette: readonly PaletteColor[] = [
 	{ id: 'gray', name: 'gris', seed: '#777777' },
 	{ id: 'cafe', name: 'Café', seed: '#123456' },
 ];
+
+describe('suggested color names', () => {
+	it.each([
+		{ names: [], expected: 'Color 1' },
+		{ names: ['Color 1', 'Color 3'], expected: 'Color 2' },
+		{ names: ['color 1', 'Color  1'], expected: 'Color 2' },
+		{
+			names: ['  COLOR\t1 ', 'Ｃｏｌｏｒ ２', 'Color 4'],
+			expected: 'Color 3',
+		},
+	])(
+		'chooses $expected for $names using palette validation normalization',
+		({ names, expected }) => {
+			expect(
+				nextColorName(
+					names.map((name, index) => ({
+						id: String(index),
+						name,
+						seed: '#123456',
+					})),
+				),
+			).toBe(expected);
+		},
+	);
+	it.each([
+		{ names: ['Red'], expected: 'Sky' },
+		{ names: [' SKY '], expected: 'Sky 2' },
+		{ names: ['Sky', 'sky 2', 'Sky 4'], expected: 'Sky 3' },
+	])('keeps Sky unique as $expected for $names', ({ names, expected }) => {
+		expect(
+			uniqueColorName(
+				names.map((name, index) => ({
+					id: String(index),
+					name,
+					seed: '#123456',
+				})),
+				'Sky',
+			),
+		).toBe(expected);
+	});
+});
 
 describe('palette-wide draft validation', () => {
 	it.each(['gris', 'Azul marino', '  AzuL  marino  ', 'Cafe\u0301'])(

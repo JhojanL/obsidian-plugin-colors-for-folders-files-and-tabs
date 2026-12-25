@@ -14,7 +14,7 @@ export type RenderState = 'normal' | 'hover' | 'selected' | 'focus';
 
 // Small buffers cover browser normalization to 8-bit sRGB; WCAG comparisons themselves stay unrounded.
 const TEXT_CONTRAST = 4.6;
-const INDICATOR_CONTRAST = 3.1;
+export const INDICATOR_CONTRAST = 3.1;
 
 /** Measured colors refer to the current document and actual rendered interaction state. */
 export interface RenderContext {
