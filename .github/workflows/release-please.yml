@@ -42,11 +42,29 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          PRS_CREATED: ${{ steps.release.outputs.prs_created }}
         run: |
-          branch=$(gh pr list --state open --base main \
-            --head release-please--branches--main--components--colors-for-folders-files-and-tabs --label 'autorelease: pending' \
-            --json headRefName,isCrossRepository \
-            --jq '[.[] | select(.isCrossRepository == false)] | if length > 1 then error("Multiple release PRs found") elif length == 1 then .[0].headRefName else "" end')
+          # Match labels in jq: gh's --label option queries GitHub's search index,
+          # which can miss a PR created moments earlier.
+          find_branch() {
+            gh pr list --state open --base main \
+              --head release-please--branches--main--components--colors-for-folders-files-and-tabs \
+              --json headRefName,isCrossRepository,labels \
+              --jq '[.[] | select(.isCrossRepository == false and any(.labels[]; .name == "autorelease: pending"))] | if length > 1 then error("Multiple release PRs found") elif length == 1 then .[0].headRefName else "" end'
+          }
+          branch=$(find_branch)
+          # Finding nothing is expected unless this run created or updated a PR.
+          if [ "$PRS_CREATED" = 'true' ]; then
+            for delay in 2 4 8 16; do
+              if [ -n "$branch" ]; then break; fi
+              sleep "$delay"
+              branch=$(find_branch)
+            done
+            if [ -z "$branch" ]; then
+              echo '::error::The release PR was prepared but could not be found, so its metadata is not synchronized. Rerun this workflow.'
+              exit 1
+            fi
+          fi
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
 
       - name: Check out the release PR
