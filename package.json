@@ -1,6 +1,6 @@
 {
 	"name": "colors-for-folders-files-and-tabs",
-	"version": "0.1.1",
+	"version": "0.2.0",
 	"description": "Add coordinated colors to folders, files, and tabs.",
 	"private": true,
 	"main": "main.js",
