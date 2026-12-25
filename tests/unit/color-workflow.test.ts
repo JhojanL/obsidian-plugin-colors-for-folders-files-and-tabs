@@ -201,6 +201,38 @@ describe('custom color input', () => {
 			).value,
 		).toBe('#32aef5');
 	});
+	it('announces each suggestion and clears it once the color is edited by hand', async () => {
+		const { workflow } = await fixture();
+		workflow.editColor();
+		const status = requireElement(document, '.cfft-suggestion-status');
+		expect(status.getAttribute('role')).toBe('status');
+		expect(status.textContent).toBe('');
+		button('Suggest color').click();
+		expect(status.textContent).toBe('Suggested Magenta, #c13ad9.');
+		button('Suggest color').click();
+		expect(status.textContent).toBe('Suggested Sky, #32aef5.');
+		input('Hex color', '#123456');
+		expect(status.textContent).toBe('');
+		// A typed name stays in the field, so the announcement describes the color instead.
+		const name = input('Color name', 'Client work');
+		button('Suggest color').click();
+		expect(name.value).toBe('Client work');
+		expect(status.textContent).toBe('Suggested Magenta, #c13ad9.');
+	});
+	it('announces the numbered name when a suggested name is taken', async () => {
+		const { workflow } = await fixture({
+			...defaultSettings(),
+			palette: [
+				...defaultSettings().palette,
+				{ id: 'same-name', name: 'magenta', seed: '#111111' },
+			],
+		});
+		workflow.editColor();
+		button('Suggest color').click();
+		expect(
+			requireElement(document, '.cfft-suggestion-status').textContent,
+		).toBe('Suggested Magenta 2, #c13ad9.');
+	});
 	it('uses live theme values in the active appearance', async () => {
 		const { workflow } = await fixture();
 		document.body.classList.add('theme-dark');

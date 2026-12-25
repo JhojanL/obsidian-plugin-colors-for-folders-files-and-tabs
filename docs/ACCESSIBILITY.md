@@ -14,6 +14,7 @@ preferences can disable each coloring channel independently.
   **Cancel** closes the dialog without applying its draft.
 - Selected palette buttons expose a pressed state. Invalid fields have associated
   guidance; pending saves and protected settings disable affected actions.
+- **Suggest color** keeps focus and announces the suggested name and hex value.
 
 Focus returns to an available control after dialogs or list changes. Native color
 picker interaction depends on the operating system. See the

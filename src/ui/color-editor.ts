@@ -65,11 +65,13 @@ export class ColorEditor extends ColorModal {
 		let hexInput: TextComponent;
 		let picker: ColorComponent;
 		let apply: ButtonComponent;
+		let suggestionStatus: HTMLElement | undefined;
 		let validate = (_showErrors = false): void => {};
 		/** Route picker or hex value through the same validator and synchronize valid picker values. */
 		const setHex = (value: string): void => {
 			this.seedChanged = true;
 			this.hex = value;
+			suggestionStatus?.setText('');
 			hexInput.setValue(value);
 			const result = readColorDraft(this.id, this.name, value);
 			if (!result.hexError) picker.setValue(value.trim());
@@ -126,6 +128,12 @@ export class ColorEditor extends ColorModal {
 			attr: { 'aria-hidden': 'true' },
 		});
 		const label = sample.createSpan({ text: 'Folder preview' });
+		// Focus stays on the button, so screen readers need the filled-in values announced.
+		if (!this.original)
+			suggestionStatus = this.contentEl.createDiv({
+				cls: 'cfft-suggestion-status cfft-visually-hidden',
+				attr: { role: 'status', 'aria-atomic': 'true' },
+			});
 		this.contentEl.createEl('p', {
 			cls: 'setting-item-description',
 			text: 'Preview adjusts the color for this appearance. Descendants use subtle variations.',
@@ -169,15 +177,20 @@ export class ColorEditor extends ColorModal {
 				);
 				return;
 			}
+			let description = suggestion.name ?? 'color';
 			if (!this.name.trim() || this.name === this.suggestedName) {
 				const palette = this.workflow.store.settings.palette;
 				this.suggestedName = suggestion.name
 					? uniqueColorName(palette, suggestion.name)
 					: nextColorName(palette);
 				this.name = this.suggestedName;
+				description = this.suggestedName;
 				nameInput!.setValue(this.name);
 			}
 			setHex(suggestion.hex);
+			suggestionStatus?.setText(
+				`Suggested ${description}, ${suggestion.hex}.`,
+			);
 		};
 		const actions = new Setting(this.contentEl);
 		if (!this.original)
