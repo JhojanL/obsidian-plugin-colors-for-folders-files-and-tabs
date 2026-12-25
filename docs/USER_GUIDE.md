@@ -74,6 +74,9 @@ stale assignment cleared.
 Open the **Palette** section or run **Manage palette** from the command palette.
 
 - **Add color** opens an editor for a name and six-digit hex value such as `#8b6cef`.
+  **Suggest color** fills in a color that stands apart from your palette, with a
+  matching name such as `Magenta` or `Sky`. Click again for the next suggestion; a
+  name you type is preserved. Review the values and choose **Apply** to save.
 - **Edit** changes a color while retaining its assignments. The native picker and
   valid hex input stay synchronized. Choose **Apply** to save or **Cancel** to discard.
 - **Delete** removes a palette entry. A referenced color requires confirmation;
@@ -83,6 +86,12 @@ Names must be nonempty and distinct. Duplicate names or resolved hex colors show
 guidance and prevent Apply. Built-in colors follow the theme until their hex value
 is changed. Previews and rendered colors adjust for contrast, so they may differ
 from the entered seed.
+
+Suggestions start with vivid colors, then muted ones, skipping any that resemble a
+color you already have. Once few named colors remain, generated ones named `Color 1`,
+`Color 2` and so on fill in. Colors are compared as icons on Obsidian's default light
+and dark backgrounds, so spacing may differ in other themes. Like any palette color,
+a suggestion adjusts for contrast when shown.
 
 ![Plugin Settings showing the named palette, Add color, edit/delete controls and folder assignments.](../assets/images/config_panel_1.png)
 

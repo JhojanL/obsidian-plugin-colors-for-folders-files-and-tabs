@@ -43,5 +43,8 @@ There are no added runtime packages in the current production bundle.
   The engine targets text contrast of 4.6:1 and glyph contrast of 3.1:1 as a buffer
   above the project's acceptance thresholds. Final verification retains the
   unrounded 4.5:1 text and 3:1 glyph acceptance thresholds.
+- **Suggest color** ranks a fixed, named list by distance from the palette after
+  contrast adaptation in both appearances, not by raw seed values. Unit tests guard the
+  list's spacing; colors are generated only when few names remain.
 - Keep existing bounded identity/color caches and no idle polling. Numeric
   benchmark gates are not part of this MVP.

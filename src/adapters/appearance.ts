@@ -1,4 +1,5 @@
 import type { RenderContext, RenderState } from '../color/engine';
+import type { AppearanceMode } from '../color/variants';
 import type { ColorSeed } from '../model/types';
 import { CssColors } from './css-colors';
 import { SurfaceReader } from './surfaces';
@@ -15,6 +16,16 @@ function readState(element: HTMLElement): RenderState {
 	if (element.matches('.has-focus, :focus-visible, :focus-within'))
 		return 'focus';
 	return 'normal';
+}
+
+/** Read doc's Obsidian appearance; null when the host provides neither class. */
+export function readMode(doc: Document): AppearanceMode | null {
+	const classes = doc.body.classList;
+	return classes.contains('theme-dark')
+		? 'dark'
+		: classes.contains('theme-light')
+			? 'light'
+			: null;
 }
 
 /** Observe Obsidian's document appearance, rather than the OS preferred color scheme. */
@@ -71,18 +82,13 @@ export class Appearance {
 		const reader = this.reader(doc);
 		const style = reader?.style(element);
 		const colors = this.documents.get(doc)?.colors;
-		const classes = doc.body.classList;
 		const glyphOpacity = !!(
 			glyph &&
 			style &&
 			colors?.read(style.backgroundColor)?.a === 0
 		);
 		return {
-			mode: classes.contains('theme-dark')
-				? 'dark'
-				: classes.contains('theme-light')
-					? 'light'
-					: null,
+			mode: readMode(doc),
 			revision: this.revision,
 			seed:
 				colors?.read(

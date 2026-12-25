@@ -4,6 +4,9 @@ import {
 	type ColorComponent,
 	type TextComponent,
 } from 'obsidian';
+import { readMode } from '../adapters/appearance';
+import { suggestColors } from '../color/suggest';
+import { nextColorName } from '../model/palette-validation';
 import {
 	THEME_COLOR_TOKENS,
 	type ColorSeed,
@@ -132,7 +135,40 @@ export class ColorEditor extends ColorModal {
 				validate(),
 			),
 		);
-		const actions = new Setting(this.contentEl)
+		const actions = new Setting(this.contentEl);
+		let suggestedName: string | undefined;
+		if (!this.original)
+			actions.addButton((button) => {
+				button.buttonEl.addClass('cfft-suggest-color');
+				button.setButtonText('Suggest color').onClick(() => {
+					const palette = this.workflow.store.settings.palette;
+					const suggestions = suggestColors(
+						palette.map((color) => color.seed),
+						resolveSeedHex,
+						readMode(sample.ownerDocument),
+					);
+					// Step past the current draft so repeated clicks cycle through the ranking.
+					const current = suggestions.findIndex(
+						({ hex }) => hex === this.hex.trim().toLowerCase(),
+					);
+					const suggestion =
+						suggestions[(current + 1) % suggestions.length];
+					if (!suggestion) {
+						hexError.setText(
+							'No unused suggestion found. Choose a color manually.',
+						);
+						return;
+					}
+					if (!this.name.trim() || this.name === suggestedName) {
+						suggestedName = nextColorName(palette, suggestion.name);
+						this.name = suggestedName;
+						nameInput!.setValue(this.name);
+					}
+					setHex(suggestion.hex);
+					button.buttonEl.focus();
+				});
+			});
+		actions
 			.addButton((button) =>
 				button.setButtonText('Cancel').onClick(() => this.close()),
 			)
