@@ -1,4 +1,5 @@
 import type { DataAdapter, PluginManifest } from 'obsidian';
+import type { ColorSettings } from '../model/types';
 import type { SettingsStorage } from './store';
 
 /** Host capabilities limited to this plugin's settings and file metadata. */
@@ -6,15 +7,29 @@ interface PluginSettingsHost extends SettingsStorage {
 	readonly manifest: Pick<PluginManifest, 'dir'>;
 	readonly app: {
 		readonly vault: {
-			readonly adapter: Pick<DataAdapter, 'stat'>;
+			readonly adapter: Pick<DataAdapter, 'stat' | 'read'>;
 		};
 	};
 }
 
-/** Guard plugin's empty reads using only its own data.json metadata; retain native save/reload bookkeeping. */
+/** Guard plugin's empty reads and unconfirmed writes using only its own data.json; retain native save/reload bookkeeping. */
 export function createSettingsStorage(
 	plugin: PluginSettingsHost,
 ): SettingsStorage {
+	/** Check data.json for settings; the adapter read leaves Obsidian's external-change marker untouched, unlike loadData. */
+	const isOnDisk = async (settings: ColorSettings): Promise<boolean> => {
+		try {
+			const bytes = await plugin.app.vault.adapter.read(
+				`${plugin.manifest.dir}/data.json`,
+			);
+			return (
+				JSON.stringify(JSON.parse(bytes)) === JSON.stringify(settings)
+			);
+		} catch {
+			// A missing, partial or unreadable file cannot confirm the save.
+			return false;
+		}
+	};
 	return {
 		loadData: async () => {
 			const data: unknown = await plugin.loadData();
@@ -35,6 +50,11 @@ export function createSettingsStorage(
 			}
 			return data;
 		},
-		saveData: (settings) => plugin.saveData(settings),
+		saveData: async (settings) => {
+			await plugin.saveData(settings);
+			// Obsidian resolves saveData even when its disk write failed.
+			if (!(await isOnDisk(settings)))
+				throw new Error('The settings file could not be saved.');
+		},
 	};
 }

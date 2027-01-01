@@ -36,7 +36,9 @@ There are no added runtime packages in the current production bundle.
 - `SettingsStore` is the only persistence boundary. UI code must not bypass its
   queue, validation or failed-save recovery. A small host storage adapter rejects
   empty reads when `data.json` exists or its metadata is unavailable, preserving
-  damaged settings while allowing first-install defaults.
+  damaged settings while allowing first-install defaults. It also reads `data.json`
+  back after each save, because Obsidian resolves `saveData()` even when the disk
+  write failed; an unconfirmed save stays unsaved and can be retried.
 - Internal host assumptions belong in guarded adapters. Avoid framework rewrites,
   global DOM scans, persistent computed-style caches and new runtime dependencies.
 - Native names, controls, focus and selection remain meaningful without color.
