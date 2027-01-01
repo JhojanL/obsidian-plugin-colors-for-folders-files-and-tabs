@@ -5,10 +5,10 @@ allowBuilds:
   lefthook: false
 overrides:
   'obsidian>moment@2.29.4': 2.31.0
-  # GHSA-g3hv-75wg-m249 is fixed only in minimatch 11, and 11.0.31 clears later v11
+  # GHSA-g3hv-75wg-m249 is fixed only in minimatch 11, and 11.0.33 clears later v11
   # advisories. eslint-plugin-n and the older typescript-estree still request v9/v10;
   # they use the named minimatch/Minimatch exports, which v11 keeps. Remove once their
   # ranges allow 11. Dependabot does not update overrides.
-  'minimatch@>=7.0.0 <11.0.31': 11.0.31
+  'minimatch@>=7.0.0 <11.0.33': 11.0.33
 storeDir: .pnpm-store
 minimumReleaseAgeStrict: true
