@@ -7,7 +7,7 @@ import { createSettingsStorage } from '../../src/settings/storage';
 import { SettingsStore } from '../../src/settings/store';
 import { MemorySettings, deferred } from '../fixtures/settings';
 
-/** bytes holds exact data.json text; null represents a missing file, matching the host's swallowed read failures. */
+/** bytes holds exact data.json text; null represents a missing file. Like the host, loads and saves swallow disk failures. */
 function nativeSettings(bytes: string | null = null) {
 	const file = { bytes };
 	const manifest: Pick<PluginManifest, 'dir'> = {
@@ -22,29 +22,46 @@ function nativeSettings(bytes: string | null = null) {
 			return null;
 		}
 	});
-	const saveData = vi.fn(async (settings: ColorSettings): Promise<void> => {
-		file.bytes = JSON.stringify(settings);
+	const writeDisk = vi.fn(async (data: string): Promise<void> => {
+		file.bytes = data;
 	});
-	const stat = vi.fn(async (path: string): Promise<Stat | null> => {
+	const saveData = vi.fn(async (settings: ColorSettings): Promise<void> => {
+		try {
+			await writeDisk(JSON.stringify(settings, undefined, 2));
+		} catch {
+			// Obsidian discards the adapter's write error and resolves.
+		}
+	});
+	const requireSettingsPath = (path: string): void => {
 		if (
 			path !==
 			'.test-config/plugins/colors-for-folders-files-and-tabs/data.json'
 		)
 			throw new Error('Only this plugin settings file may be inspected.');
+	};
+	const stat = vi.fn(async (path: string): Promise<Stat | null> => {
+		requireSettingsPath(path);
 		return file.bytes === null
 			? null
 			: { type: 'file', ctime: 0, mtime: 0, size: file.bytes.length };
+	});
+	const read = vi.fn(async (path: string): Promise<string> => {
+		requireSettingsPath(path);
+		if (file.bytes === null) throw new Error('ENOENT');
+		return file.bytes;
 	});
 	const plugin = {
 		manifest,
 		loadData,
 		saveData,
-		app: { vault: { adapter: { stat } } },
+		app: { vault: { adapter: { stat, read } } },
 	};
 	return {
 		file,
 		plugin,
+		read,
 		stat,
+		writeDisk,
 		store: new SettingsStore(createSettingsStorage(plugin)),
 	};
 }
@@ -204,6 +221,73 @@ describe('native settings protection', () => {
 		expect(store.saveError).toBeNull();
 		await store.reload();
 		expect(store.settings.assignments).toEqual({ A: 'red' });
+	});
+
+	it.each([
+		['a first install', null],
+		[
+			'existing settings',
+			JSON.stringify(assignFolder(defaultSettings(), 'Saved', 'blue')),
+		],
+	])(
+		'reports a disk failure that Obsidian swallowed for %s and keeps the edit for retry',
+		async (_, bytes) => {
+			const { file, store, plugin, writeDisk } = nativeSettings(bytes);
+			await store.reload();
+			const saved = store.settings.assignments;
+			writeDisk.mockRejectedValueOnce(new Error('EPERM'));
+			await expect(store.setAssignment('A', 'red')).rejects.toThrow(
+				'could not be saved',
+			);
+			await expect(plugin.saveData.mock.results[0]?.value).resolves.toBe(
+				undefined,
+			);
+			expect(file.bytes).toBe(bytes);
+			expect(store.settings.assignments).toEqual({ ...saved, A: 'red' });
+			expect(store.hasUnsavedChanges).toBe(true);
+			expect(store.saveError).not.toBeNull();
+			await store.retrySave();
+			expect(store.hasUnsavedChanges).toBe(false);
+			expect(store.saveError).toBeNull();
+			const restarted = new SettingsStore(createSettingsStorage(plugin));
+			await restarted.reload();
+			expect(restarted.settings.assignments).toEqual({
+				...saved,
+				A: 'red',
+			});
+		},
+	);
+
+	it('does not claim a save that cannot be read back, then accepts it once confirmed', async () => {
+		const { store, read, writeDisk } = nativeSettings();
+		await store.reload();
+		read.mockRejectedValueOnce(new Error('EBUSY'));
+		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
+			'could not be saved',
+		);
+		expect(store.hasUnsavedChanges).toBe(true);
+		await store.retrySave();
+		expect(store.hasUnsavedChanges).toBe(false);
+		expect(store.settings.assignments).toEqual({ A: 'red' });
+		expect(writeDisk).toHaveBeenCalledTimes(1);
+	});
+
+	it('keeps an external change that replaced the file during a save', async () => {
+		const { file, store, writeDisk } = nativeSettings();
+		await store.reload();
+		const external = JSON.stringify(
+			assignFolder(defaultSettings(), 'External', 'blue'),
+		);
+		writeDisk.mockImplementationOnce(async () => {
+			file.bytes = external;
+		});
+		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
+			'could not be saved',
+		);
+		await store.retrySave();
+		expect(store.settings.assignments).toEqual({ External: 'blue' });
+		expect(store.hasUnsavedChanges).toBe(false);
+		expect(file.bytes).toBe(external);
 	});
 });
 

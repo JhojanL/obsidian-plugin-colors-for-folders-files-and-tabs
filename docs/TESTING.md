@@ -65,7 +65,8 @@ only within its recorded scope. Documentation edits do not require redeployment.
   preserve original bytes and disable writes. Check recovery guidance.
 - Corruption/external changes before an edit are revalidated; valid restoration
   recovers editing. Simulated permission failures must be labeled as simulated.
-- Save failures retain a visible unsaved edit and support Retry saving. Rejected
+- Save failures retain a visible unsaved edit and support Retry saving. On Windows,
+  `attrib +R` on ColorsTest's `data.json` causes a real one; clear it afterwards. Rejected
   validation must not claim a saved or retained edit. Test reload/restart persistence
   separately, restoring the original settings afterwards.
 - Assignment, override, clearing, palette edits and folder renames/deletions retain
