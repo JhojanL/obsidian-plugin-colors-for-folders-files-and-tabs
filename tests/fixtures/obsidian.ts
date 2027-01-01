@@ -8,6 +8,9 @@ export {
 	PluginSettingTab,
 } from './ui-controls';
 
+/** Mutable device flags; tests must restore any value they change. */
+export const Platform = { isPhone: false };
+
 export class FileView {
 	file: { path: string } | null;
 

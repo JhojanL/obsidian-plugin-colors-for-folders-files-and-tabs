@@ -97,11 +97,11 @@ a suggestion adjusts for contrast when shown.
 
 ## Appearance preferences
 
-| Preference      | Default | Effect                                        |
-| --------------- | ------- | --------------------------------------------- |
-| Color icons     | On      | Colors folder and file icons in the Explorer. |
-| Color names     | Off     | Colors folder and file names in the Explorer. |
-| Color tab icons | On      | Colors icons in supported file-backed tabs.   |
+| Preference      | Default | Effect                                                                    |
+| --------------- | ------- | ------------------------------------------------------------------------- |
+| Color icons     | On      | Colors folder and file icons in the Explorer.                             |
+| Color names     | Off     | Colors folder and file names in the Explorer.                             |
+| Color tab icons | On      | Colors icons in supported file-backed tabs. Phones do not show tab icons. |
 
 Preferences are independent and preserve assignments. Tab names retain the
 theme's styling. Native focus, selection and names remain usable without color.

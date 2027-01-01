@@ -1,6 +1,7 @@
 import {
 	ButtonComponent,
 	Component,
+	Platform,
 	PluginSettingTab,
 	Setting,
 	TFolder,
@@ -73,7 +74,9 @@ export class ColorSettingsTab extends PluginSettingTab {
 							[
 								'tabs',
 								'Color tab icons',
-								'Color file-type icons in file-backed tabs.',
+								Platform.isPhone
+									? 'Color file-type icons in file-backed tabs. Phones do not show tab icons.'
+									: 'Color file-type icons in file-backed tabs.',
 							],
 						] as const
 					).map(([channel, name, desc]) => ({
