@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/compare/0.2.0...0.2.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* report color settings that could not be saved ([#24](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/issues/24)) ([f08923e](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/commit/f08923ec8f14fb8c3d3bf01e6d09ac66cad6e18a))
+
 ## [0.2.0](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/compare/0.1.1...0.2.0) (2026-12-25)
 
 ### Features
