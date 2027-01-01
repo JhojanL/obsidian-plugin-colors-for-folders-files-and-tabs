@@ -61,9 +61,10 @@ remove them when upstream ranges include the fix.
 
 ## Architecture and coding
 
-- Keep `src/main.ts` focused on lifecycle registration and cleanup. Use existing boundaries: `model/`, `settings/`, `color/`, `adapters/`, and `ui/`; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- Keep `src/main.ts` focused on lifecycle registration and cleanup. Use existing boundaries: `model/`, `settings/`, `color/`, `adapters/`, `i18n/`, and `ui/`; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Route settings through `SettingsStore` and `createSettingsStorage` in `src/settings/storage.ts`. Keep native `Plugin.loadData()` / `saveData()` bookkeeping and serialized validation/recovery. Empty reads require metadata checks of this plugin's `data.json`: only confirmed absence permits writable defaults; existing or unreadable data stays protected. Do not use template `Object.assign` merging, automatic repair saves or direct UI persistence.
 - Use Obsidian's `registerEvent`, `registerDomEvent`, `registerInterval` and registered disposers for owned resources. Cancel scheduled work and release observers, subscriptions and decorations on unload; preserve idempotent reloads.
+- Keep interface text in `src/i18n/`, in English and Spanish together, and keep IDs and stored default color names independent of the language. See [interface text](docs/DEVELOPMENT.md#interface-text).
 - Keep host internals isolated and guarded in adapters. Resolve rows/tabs by file identity, never titles or positions. Preserve neutral/unsupported-view fallbacks and pop-out document ownership.
 - Register commands with stable IDs through `this.addCommand(...)`; keep native settings and sensible defaults. Preserve the plugin ID, palette IDs and settings compatibility.
 - Write strict TypeScript with clear names and small cohesive modules. Prefer existing utilities; no new runtime dependency or broad redesign without justification and maintainer agreement.

@@ -79,6 +79,12 @@
 	scroll-margin-block: 8px;
 }
 
+/* Long setting texts wrap instead of squeezing the switch past its row. */
+.cfft-toggle-setting > .setting-item-control,
+.cfft-toggle-target {
+	flex-shrink: 0;
+}
+
 .cfft-toggle-target {
 	display: inline-flex;
 	align-items: center;

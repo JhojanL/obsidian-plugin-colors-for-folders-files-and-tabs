@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
 	assignFolder,
 	deleteFolder,
@@ -6,6 +7,7 @@ import {
 	removePaletteColor,
 } from '../model/changes';
 import type { SeedHexResolver } from '../model/palette-validation';
+import { showDefaultNames, storeDefaultNames } from '../model/palette-names';
 import { normalizeVaultPath } from '../model/paths';
 import { resolveColorIdentity } from '../model/resolve';
 import {
@@ -117,10 +119,7 @@ export class SettingsStore {
 		const generation = this.generation;
 		return this.enqueue(async () => {
 			this.requireCurrent(generation);
-			if (!this.writable)
-				throw new Error(
-					'Saved color settings must be recovered before editing.',
-				);
+			if (!this.writable) throw new Error(t().recoverFirst);
 			const loaded = await this.read();
 			this.requireCurrent(generation);
 			if (
@@ -129,13 +128,10 @@ export class SettingsStore {
 			)
 				this.install(loaded);
 			this.requireCurrent(generation);
-			if (!this.writable)
-				throw new Error(
-					'Saved color settings must be recovered before editing.',
-				);
+			if (!this.writable) throw new Error(t().recoverFirst);
 			const candidate = readSettings(change(this.settings));
 			if (candidate.status !== 'valid')
-				throw new Error('The color settings change is invalid.');
+				throw new Error(t().invalidChange);
 			const fingerprint = JSON.stringify(candidate.settings);
 			if (fingerprint !== JSON.stringify(this.settings)) {
 				this.current = candidate;
@@ -148,14 +144,16 @@ export class SettingsStore {
 			}
 			this.requireCurrent(generation);
 			try {
-				await this.storage.saveData(candidate.settings);
+				await this.storage.saveData(
+					storeDefaultNames(candidate.settings),
+				);
 				this.diskFingerprint = fingerprint;
 				this.writeError = null;
 			} catch (error) {
 				this.writeError =
 					error instanceof Error
 						? error.message
-						: 'Storage unavailable.';
+						: t().storageUnavailable;
 				throw error;
 			} finally {
 				this.notify();
@@ -231,15 +229,17 @@ export class SettingsStore {
 
 	/** Validate the host read, failing read-only if data.json is unreadable or malformed JSON. */
 	private async read(): Promise<SettingsRead> {
+		let loaded: SettingsRead;
 		try {
-			return readSettings(await this.storage.loadData());
+			loaded = readSettings(await this.storage.loadData());
 		} catch {
-			return {
+			loaded = {
 				settings: defaultSettings(),
 				status: 'load-error',
 				writable: false,
 			};
 		}
+		return { ...loaded, settings: showDefaultNames(loaded.settings) };
 	}
 
 	/** Install loaded data and its comparison baseline without automatically saving migrations or repairs. */
@@ -257,12 +257,9 @@ export class SettingsStore {
 
 	/** Reject edits with an obsolete generation after an external reload request. */
 	private requireCurrent(generation: number): void {
-		if (this.disposed)
-			throw new Error('The color plugin has been unloaded.');
+		if (this.disposed) throw new Error(t().pluginUnloaded);
 		if (generation !== this.generation)
-			throw new Error(
-				'Color settings changed externally; retry the edit.',
-			);
+			throw new Error(t().changedExternally);
 	}
 
 	/** Queue operation after preceding I/O; failure rejects its caller without poisoning later operations. */

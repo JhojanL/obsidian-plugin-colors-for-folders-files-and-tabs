@@ -34,6 +34,15 @@ index when partially staging. Pre-push runs the full gate. CI runs the same gate
 on pushes to `main` and pull requests targeting `main`. Keep host and release
 tooling outside `src/`.
 
+## Interface text
+
+Keep visible text, accessible labels, notices and errors in `src/i18n/`, and read
+them with `t()` when they are shown. Add each text to `en.ts` and `es.ts` in the
+same change; type checks fail when one is missing. Write short, natural Spanish
+with the terms and polite form of Obsidian's own
+[Spanish translation](https://github.com/obsidianmd/obsidian-translations/blob/master/translations/es.txt).
+Do not translate command, palette or focus IDs.
+
 ## Dependency updates
 
 [Dependabot](../.github/dependabot.yml) checks the pnpm workspace and pinned

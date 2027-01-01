@@ -1,4 +1,5 @@
 import { ButtonComponent, Component, Setting } from 'obsidian';
+import { t } from '../i18n';
 import type { ColorWorkflow } from '../settings/workflow';
 import { captureFocus } from './focus';
 import { ColorPreview, type PreviewTarget } from './preview';
@@ -31,17 +32,17 @@ export class PalettePanel extends Component {
 		const header =
 			options.addButtonParent ??
 			new Setting(panel)
-				.setName('Palette')
+				.setName(t().palette)
 				.setHeading()
 				.setClass('cfft-palette-heading').controlEl;
 		this.add = new ButtonComponent(header)
-			.setButtonText('Add color')
+			.setButtonText(t().addColor)
 			.setCta()
 			.onClick(() => this.workflow.editColor());
 		this.add.buttonEl.dataset.cfftFocus = 'add-color';
 		this.grid = panel.createDiv({
 			cls: 'cfft-palette-grid',
-			attr: { role: 'group', 'aria-label': 'Palette colors' },
+			attr: { role: 'group', 'aria-label': t().paletteColors },
 		});
 		this.status = panel.createDiv({
 			cls: 'cfft-selection-status cfft-visually-hidden',
@@ -111,15 +112,20 @@ export class PalettePanel extends Component {
 				text: color.name,
 			});
 			this.targets.push({ element: button.buttonEl, color });
-			for (const [action, icon, callback] of [
-				['Edit', 'pencil', () => this.workflow.editColor(color)],
+			for (const [action, label, icon, callback] of [
 				[
-					'Delete',
+					'edit',
+					t().editNamedColor(color.name),
+					'pencil',
+					() => this.workflow.editColor(color),
+				],
+				[
+					'delete',
+					t().deleteNamedColor(color.name),
 					'trash-2',
 					() => this.workflow.removeColor(color.id),
 				],
 			] as const) {
-				const label = `${action} ${color.name}`;
 				const control = new ButtonComponent(row)
 					.setIcon(icon)
 					.setTooltip(label)
@@ -130,16 +136,16 @@ export class PalettePanel extends Component {
 					'cfft-palette-action',
 				);
 				control.buttonEl.setAttribute('aria-label', label);
-				control.buttonEl.dataset.cfftFocus = `${action.toLowerCase()}-${color.id}`;
+				control.buttonEl.dataset.cfftFocus = `${action}-${color.id}`;
 			}
 		}
 		if (!palette.length)
 			this.grid.createDiv({
-				text: 'No colors yet. Select Add color to begin.',
+				text: t().emptyPalette,
 			});
 		const color = palette.find((entry) => entry.id === this.selectedId);
 		this.status.setText(
-			color ? `${color.name} selected.` : 'Select a color.',
+			color ? t().selectedColor(color.name) : t().selectColor,
 		);
 		this.add.setDisabled(!this.workflow.store.writable);
 		this.preview.render();
