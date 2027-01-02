@@ -14,8 +14,8 @@ The maintainer configured GitHub Actions and the `RELEASE_PLEASE_TOKEN` secret.
 The plugin is published in the [Obsidian community directory](https://community.obsidian.md/plugins/colors-for-folders-files-and-tabs),
 where its review status is **Passed**. Initial submission is complete.
 
-The current release is [0.3.0](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/releases/tag/0.3.0),
-from release PR #30. GitHub records publication at `2027-01-02T00:53:09Z`. Its three
+The current release is [0.3.1](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/releases/tag/0.3.1),
+from release PR #33. GitHub records publication at `2027-01-02T01:57:44Z`. Its three
 downloaded assets matched the recorded hashes, and `gh attestation verify` passed for
 each of them on 2027-01-01.
 
@@ -103,7 +103,7 @@ Initial publication and bootstrap are complete. The maintainer published
 from commit `9d23704ad0e53b5ea4997ffa5d86d3b42c2d758b`. PR #2 configured that
 commit as `bootstrap-sha` before Release Please was enabled.
 
-The version baseline has since advanced to `0.3.0`. Release Please updates it in
+The version baseline has since advanced to `0.3.1`. Release Please updates it in
 release PRs; do not reset it to `0.1.0` or repeat initial tagging. The configuration
 still contains `bootstrap-sha`; its removal remains a separate maintenance change
 now that the first generated release is published. See the official
@@ -204,7 +204,7 @@ gh attestation verify styles.css --repo JhojanL/obsidian-plugin-colors-for-folde
 
 The command needs a GitHub CLI version that includes `gh attestation`; 2.46.0 does not.
 
-Hosted attestation creation passed for `0.1.1`, `0.2.0` and `0.3.0`. Verification of the
+Hosted attestation creation passed for `0.1.1`, `0.2.0`, `0.3.0` and `0.3.1`. Verification of the
 downloaded `0.1.1` and `0.2.0` assets passed on 2026-12-25, also when restricted to `release.yml`, the
 tagged commit and GitHub-hosted runners. An altered `main.js` was rejected. The
 earlier `0.1.0` assets were not attested by this workflow. Keep published assets and tags unchanged, and verify

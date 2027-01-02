@@ -172,8 +172,9 @@ Subsequent publication and configuration checks are recorded in
 [RELEASE.md](RELEASE.md#current-status). The maintainer's
 final keyboard/accessibility confirmation has no recorded bundle hash and must not
 be attached to the local rebuild as a new native pass. On 2026-10-12, the maintainer
-confirmed that the screenshots represent that day's build and that it works normally;
-no capture hash or theme name was supplied. Linux/macOS and other current-build
+confirmed that the screenshots used then represent that day's build and that it works
+normally; no capture hash or theme name was supplied. They have since been
+[replaced](../assets/images/README.md). Linux/macOS and other current-build
 themes remain untested; mobile and automated E2E are deferred.
 
 An earlier review observed two closed documents surviving controlled collection.

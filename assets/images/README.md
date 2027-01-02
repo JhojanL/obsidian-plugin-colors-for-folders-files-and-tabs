@@ -1,26 +1,28 @@
 # Presentation images
 
-Six maintainer-supplied screenshots show synthetic **ColorsTest** content
-in desktop Obsidian **1.14.4**, with dark appearance. On **2026-10-12**, the
-maintainer confirmed they represent that day's build and that it works normally.
-The theme name, exact capture time and artifact hash were not supplied. This is
-maintainer confirmation, separate from the recorded checks in
-[TESTING.md](../../docs/TESTING.md#recorded-evidence-and-limitations).
+All screenshots were captured on **2027-01-01** in the synthetic **ColorsTest** vault,
+in desktop Obsidian **1.16.2** on Windows with the default theme, then cropped. The
+folders and notes are made up. Settings used the plugin's default palette.
 
-`add_color.png` was captured separately in ColorsTest on **2026-12-25**, in desktop
-Obsidian **1.16.2** with the default theme and dark appearance, then cropped to the
-dialog. The installed `main.js` and `styles.css` matched the published `0.2.0` assets.
+The installed `main.js` and `styles.css` are identical to the published `0.3.1` assets:
 
-| Image                    | Use                                                                   |
-| ------------------------ | --------------------------------------------------------------------- |
-| `sidebar_icon_color.png` | README: Explorer icons with name coloring off, matching defaults.     |
-| `sidebar_full_color.png` | README: the same Explorer with optional name coloring enabled.        |
-| `tabs_color.png`         | README: file-backed tab icons; tab names retain theme styling.        |
-| `add_color.png`          | README: Add color after selecting Suggest color once.                 |
-| `folder_right_click.png` | User guide: folder assignment and inheritance actions.                |
-| `config_panel_1.png`     | User guide: palette and folder assignments.                           |
-| `config_panel_2.png`     | User guide: overrides and Appearance; all three channels are enabled. |
+- `main.js`: `eb285da29dc761fc41f19f30e907a86d12ef6198da701a168344c4a26d363423`
+- `styles.css`: `aac680da5e73f9da00294b7c2e213d1afcd34eaf222f16d4c66662ddba7bf298`
 
-Light-mode captures are optional. Use descriptive alt text, concise captions and
-relative links. Future images must show actual behavior with synthetic/public
-content and no private paths or settings.
+They replace the seven screenshots of earlier versions. They show how the plugin looks;
+they are not a record of the checks in [TESTING.md](../../docs/TESTING.md#recorded-evidence-and-limitations).
+
+| Image                    | Use                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| `sidebar_icon_color.png` | README: colored icons with name coloring off, the default.                   |
+| `sidebar_full_color.png` | README and user guide: the same folders with name coloring on.               |
+| `sidebar_light.png`      | README: the same folders in light appearance.                                |
+| `tabs_color.png`         | README: file icons in tabs; tab names keep the theme's styling.              |
+| `add_color.png`          | README: Add color after selecting Suggest color once, with name coloring on. |
+| `folder_right_click.png` | README and user guide: Set folder color in the folder menu.                  |
+| `config_panel_1.png`     | README and user guide: palette and folder colors.                            |
+| `config_panel_2.png`     | User guide: folder colors and the default Appearance switches.               |
+
+Use descriptive alt text, concise captions and relative links. Future images must show
+actual behavior with synthetic/public content and no private paths or settings.
+Capture the set together when the interface changes, so the examples stay consistent.
