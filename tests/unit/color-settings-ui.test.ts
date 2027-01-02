@@ -784,6 +784,44 @@ describe('palette row actions', () => {
 	});
 });
 
+describe('color removal recovery', () => {
+	it('repeats a removal whose save failed instead of reporting changed folders', async () => {
+		const { workflow, store, storage } = await page(
+			assignFolder(defaultSettings(), 'Projects', 'red'),
+		);
+		workflow.removeColor('red');
+		const modal = requireElement(document, '.cfft-modal');
+		storage.saveData.mockRejectedValueOnce(new Error('Disk unavailable.'));
+		button(modal, 'Remove color').click();
+		await store.flush();
+		await Promise.resolve();
+		expect(requireElement(modal, '.cfft-error').textContent).toContain(
+			'Disk unavailable.',
+		);
+		button(modal, 'Remove color').click();
+		await store.flush();
+		await Promise.resolve();
+		expect(modal.isConnected).toBe(false);
+		expect(storage.saves).toHaveLength(1);
+		expect(storage.saves[0]?.assignments).toEqual({});
+		expect(store.hasUnsavedChanges).toBe(false);
+	});
+	it('still asks for a new review when the folders changed first', async () => {
+		const { workflow, store, storage } = await page(
+			assignFolder(defaultSettings(), 'Projects', 'red'),
+		);
+		workflow.removeColor('red');
+		storage.data = assignFolder(store.settings, 'Work', 'red');
+		button(document, 'Remove color').click();
+		await store.flush();
+		await Promise.resolve();
+		expect(
+			requireElement(document, '.cfft-modal .cfft-error').textContent,
+		).toContain('The list of folders with this color changed.');
+		expect(storage.saves).toEqual([]);
+	});
+});
+
 describe('shared palette selection', () => {
 	it('keeps assignment save failures visible while selection summaries are visually hidden', async () => {
 		const { workflow, store, storage } = await page();

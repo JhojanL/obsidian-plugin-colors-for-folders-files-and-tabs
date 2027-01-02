@@ -7,7 +7,6 @@ import {
 	removePaletteColor,
 } from '../model/changes';
 import type { SeedHexResolver } from '../model/palette-validation';
-import { showDefaultNames, storeDefaultNames } from '../model/palette-names';
 import { normalizeVaultPath } from '../model/paths';
 import { resolveColorIdentity } from '../model/resolve';
 import {
@@ -47,8 +46,14 @@ export class SettingsStore {
 	private readonly listeners = new Set<() => void>();
 	private readonly cache = new Map<string, ColorIdentity | null>();
 
-	/** storage reads and writes only this plugin's data.json; no vault content is accessed. */
-	constructor(private readonly storage: SettingsStorage) {}
+	/**
+	 * storage reads and writes only this plugin's data.json; no vault content is accessed.
+	 * onEditReplaced runs once when different external settings replace an edit that was not saved, whatever caused the read.
+	 */
+	constructor(
+		private readonly storage: SettingsStorage,
+		private readonly onEditReplaced: () => void = () => {},
+	) {}
 
 	get settings(): ColorSettings {
 		return this.current.settings;
@@ -144,9 +149,7 @@ export class SettingsStore {
 			}
 			this.requireCurrent(generation);
 			try {
-				await this.storage.saveData(
-					storeDefaultNames(candidate.settings),
-				);
+				await this.storage.saveData(candidate.settings);
 				this.diskFingerprint = fingerprint;
 				this.writeError = null;
 			} catch (error) {
@@ -229,25 +232,30 @@ export class SettingsStore {
 
 	/** Validate the host read, failing read-only if data.json is unreadable or malformed JSON. */
 	private async read(): Promise<SettingsRead> {
-		let loaded: SettingsRead;
 		try {
-			loaded = readSettings(await this.storage.loadData());
+			return readSettings(await this.storage.loadData());
 		} catch {
-			loaded = {
+			return {
 				settings: defaultSettings(),
 				status: 'load-error',
 				writable: false,
 			};
 		}
-		return { ...loaded, settings: showDefaultNames(loaded.settings) };
 	}
 
 	/** Install loaded data and its comparison baseline without automatically saving migrations or repairs. */
 	private install(loaded: SettingsRead): void {
+		const fingerprint = JSON.stringify(loaded.settings);
+		// An edit that did reach the disk is saved, not replaced. Unreadable data has its own warning.
+		const editReplaced =
+			loaded.writable &&
+			this.hasUnsavedChanges &&
+			fingerprint !== JSON.stringify(this.settings);
 		this.current = loaded;
-		this.diskFingerprint = JSON.stringify(loaded.settings);
+		this.diskFingerprint = fingerprint;
 		this.writeError = null;
 		this.invalidate();
+		if (editReplaced) this.onEditReplaced();
 	}
 
 	/** Publish persistence state as well as model changes without discarding cached identities. */

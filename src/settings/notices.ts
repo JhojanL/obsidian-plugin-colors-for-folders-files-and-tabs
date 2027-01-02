@@ -14,6 +14,11 @@ export async function reloadSettings(store: SettingsStore): Promise<void> {
 	}
 }
 
+/** Tell the user that settings changed elsewhere replaced an unsaved edit; 10 seconds give time to read it. */
+export function reportReplacedEdit(): void {
+	new Notice(t().editReplaced, 10_000);
+}
+
 /** Describe error from an edit or write; store determines whether a snapshot is actually available to retry. */
 export function settingsErrorMessage(
 	error: unknown,

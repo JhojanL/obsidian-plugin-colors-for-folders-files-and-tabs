@@ -53,6 +53,8 @@ export const es: Messages = {
 	hexRequired:
 		'Escriba # seguido de seis dígitos hexadecimales, por ejemplo, #8b6cef.',
 	nameExists: (name) => `Ya existe un color llamado «${name}».`,
+	nameReserved: (name, shown) =>
+		`«${name}» es el nombre en inglés de «${shown}». Elija otro nombre.`,
 	hexExists: (name) => `Este color ya está en la paleta como «${name}».`,
 
 	// Removal dialog
@@ -109,6 +111,8 @@ export const es: Messages = {
 	changedExternally:
 		'Los ajustes de color cambiaron mientras editaba. Inténtelo de nuevo.',
 	fileNotSaved: 'No se pudo confirmar que el archivo de ajustes se guardara.',
+	editReplaced:
+		'Los ajustes de color cambiaron en otro lugar y sus cambios sin guardar no se conservaron. Revise los ajustes actuales e inténtelo de nuevo.',
 	colorMissing: 'El color elegido ya no está en la paleta.',
 	folderRequired: 'Elija una carpeta que esté dentro de la bóveda.',
 	moveConflict:

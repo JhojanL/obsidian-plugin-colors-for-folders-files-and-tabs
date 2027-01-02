@@ -55,6 +55,9 @@ export const en = {
 	nameRequired: 'Enter a color name.',
 	hexRequired: 'Enter # followed by six hex digits, such as #8b6cef.',
 	nameExists: (name: string) => `A color named "${name}" already exists.`,
+	/** name is the stored English name of a built-in color; shown is the translation the user sees for it. */
+	nameReserved: (name: string, shown: string) =>
+		`"${name}" is the English name of "${shown}". Choose another name.`,
 	hexExists: (name: string) => `This color already exists as "${name}".`,
 
 	// Removal dialog
@@ -111,6 +114,8 @@ export const en = {
 	changedExternally:
 		'Color settings changed while you were editing. Try again.',
 	fileNotSaved: 'Could not confirm that the settings file was saved.',
+	editReplaced:
+		'Color settings were changed elsewhere, so your unsaved changes were not kept. Check the current settings and try again.',
 	colorMissing: 'The selected color is no longer in the palette.',
 	folderRequired: 'Choose a folder inside the vault.',
 	moveConflict:
