@@ -24,7 +24,7 @@ export const es: Messages = {
 	assignedColor: (name) => `Color de esta carpeta: ${name}.`,
 	inheritedColor: (name, path) => `Color heredado de ${path}: ${name}.`,
 	noInheritedColor: 'Esta carpeta no tiene color y tampoco hereda ninguno.',
-	notSavedYet: 'Los cambios aún no se han guardado.',
+	notSavedYet: 'Es posible que los cambios aún no se hayan guardado.',
 
 	// Palette controls
 	paletteColors: 'Colores de la paleta',

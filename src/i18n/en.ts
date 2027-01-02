@@ -26,7 +26,7 @@ export const en = {
 	inheritedColor: (name: string, path: string) =>
 		`Inherits ${name} from ${path}.`,
 	noInheritedColor: 'This folder has no color and does not inherit one.',
-	notSavedYet: 'Changes are not saved yet.',
+	notSavedYet: 'Your changes may not be saved yet.',
 
 	// Palette controls
 	paletteColors: 'Palette colors',

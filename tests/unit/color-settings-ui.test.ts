@@ -801,7 +801,7 @@ describe('shared palette selection', () => {
 			modal,
 			'.cfft-unsaved-status',
 		);
-		expect(warning.textContent).toBe('Changes are not saved yet.');
+		expect(warning.textContent).toBe('Your changes may not be saved yet.');
 		expect(warning.hidden).toBe(false);
 		expect(warning.classList.contains('cfft-visually-hidden')).toBe(false);
 		const error = requireElement(modal, '.cfft-error');
