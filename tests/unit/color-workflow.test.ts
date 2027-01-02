@@ -142,6 +142,32 @@ describe('custom color input', () => {
 		expect(storage.saves[0]?.palette).toEqual(store.settings.palette);
 		expect(document.querySelector('.cfft-modal')).toBeNull();
 	});
+	it('creates distinct color IDs where crypto.randomUUID is unavailable', async () => {
+		vi.stubGlobal('crypto', {
+			getRandomValues: crypto.getRandomValues.bind(crypto),
+		});
+		cleanups.push(() => vi.unstubAllGlobals());
+		const { workflow, store } = await fixture();
+		for (const [name, hex] of [
+			['First', '#123456'],
+			['Second', '#654321'],
+		] as const) {
+			workflow.editColor();
+			input('Color name', name);
+			input('Hex color', hex);
+			button('Apply').click();
+			await store.flush();
+		}
+		// Reading the file again rejects IDs that the settings format does not accept.
+		await store.reload();
+		expect(store.writable).toBe(true);
+		// A repeated ID would replace the first color instead of adding the second.
+		const added = store.settings.palette.filter(({ name }) =>
+			['First', 'Second'].includes(name),
+		);
+		expect(added.map(({ name }) => name)).toEqual(['First', 'Second']);
+		expect(new Set(added.map(({ id }) => id)).size).toBe(2);
+	});
 	it('changes the color and its generated name together on every click, then starts over', async () => {
 		const { workflow } = await fixture();
 		workflow.editColor();

@@ -91,6 +91,54 @@ only within its recorded scope. Documentation edits do not require redeployment.
   observers and scheduled work. Decoration cleanup does not establish collection
   or the owner of a retained document.
 
+## Android verification
+
+Android support is being verified; the manifest stays `isDesktopOnly: true` until
+these checks pass on a real phone. Desktop emulation (`dev:mobile on`) is useful for
+layout only: it loads desktop-only plugins and has neither the **Native interface**
+nor the phone sidebar's separate window.
+
+### Safe phone procedure
+
+1. Get the maintainer's approval before connecting, and address every `adb` command to
+   that phone's serial number. Use a synthetic vault named **ColorsTest** in a new folder,
+   containing made-up notes, a visible marker note with a random name and the three plugin
+   files. Set `isDesktopOnly` to `false` only in that copy.
+2. Let the maintainer open the vault before attaching DevTools. Before every session, and
+   after each restart, confirm the vault name and the marker note, and stop if either differs.
+3. Inspect only Obsidian's WebView. Do not read its vault list, other vaults, browser
+   storage or whole-page DOM, and ask before each screenshot. Native menus and notices are
+   not in the DOM, so the maintainer reports how they look, work and sound.
+4. Never uninstall, downgrade or clear Obsidian: that can delete the maintainer's vaults.
+   Do not override the display size or enable extra privileged debugging settings.
+5. Disable the plugin before replacing `data.json`, and restore its exact bytes afterwards.
+6. Clean up only after the last phone check: remove the port forward you created, use
+   **Forget vault**, confirm the marker note again, then delete only that vault folder. Restore the
+   app's language, appearance and **Native interface** settings.
+
+### Required checks
+
+Run them with **Native interface** (Settings → Interface) on and off where marked (N).
+
+- The plugin loads, disables without leftover decorations, re-enables and survives a
+  cold start.
+- (N) Explorer colors stay correct after fast scrolling, rotation, switching apps and
+  reopening the sidebar.
+- Assign, inherit, override, clear, rename and delete folders; results survive a restart.
+- (N) The long-press menu, both commands, Settings and all dialogs work by touch. Back
+  cancels, and actions stay reachable with the keyboard open.
+- Add, edit, suggest and delete a color; picker, hex and name stay synchronized.
+- Palette buttons measure 48 px, and long color names stay readable beside them.
+- After each save, `data.json` has the change and the app reports no failed save.
+- Measured contrast meets the thresholds above in light and dark, with coloring of names on.
+- Basic TalkBack use announces names, selection, switches and errors.
+- With Obsidian in Spanish and in English, menus, Settings and dialogs show that language
+  without cut-off text. Restart Obsidian after each language change.
+- A first install accepts edits; a malformed `data.json` keeps its bytes and locks editing.
+
+Record the phone, Android, Obsidian and WebView versions, theme, artifact hashes and
+results. Tablets, iOS and iPadOS are not covered by these checks.
+
 ## Documentation and workflow checks
 
 For documentation edits, check formatting, local links/anchors, image captions and

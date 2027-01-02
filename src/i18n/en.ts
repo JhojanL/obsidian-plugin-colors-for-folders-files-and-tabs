@@ -87,6 +87,7 @@ export const en = {
 	colorNamesHelp: 'Show folder colors on names in the file explorer.',
 	colorTabIcons: 'Color tab icons',
 	colorTabIconsHelp: 'Show folder colors on file icons in tabs.',
+	noPhoneTabIcons: 'Phones do not show tab icons.',
 	settingsUnavailable:
 		'Could not load your color settings. Check file access, restore a backup or update the plugin before editing.',
 	/** error is a complete sentence: one of the texts below or Obsidian's own message. */

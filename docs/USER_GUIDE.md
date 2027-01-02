@@ -101,11 +101,11 @@ a suggestion adjusts for contrast when shown.
 
 ## Appearance preferences
 
-| Preference                  | Default | Effect                                             |
-| --------------------------- | ------- | -------------------------------------------------- |
-| Color folder and file icons | On      | Shows folder colors on icons in the file explorer. |
-| Color folder and file names | Off     | Shows folder colors on names in the file explorer. |
-| Color tab icons             | On      | Shows folder colors on file icons in tabs.         |
+| Preference                  | Default | Effect                                                                   |
+| --------------------------- | ------- | ------------------------------------------------------------------------ |
+| Color folder and file icons | On      | Shows folder colors on icons in the file explorer.                       |
+| Color folder and file names | Off     | Shows folder colors on names in the file explorer.                       |
+| Color tab icons             | On      | Shows folder colors on file icons in tabs. Phones do not show tab icons. |
 
 Preferences are independent and preserve assignments. Tab names retain the
 theme's styling. Native focus, selection and names remain usable without color.

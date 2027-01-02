@@ -86,6 +86,7 @@ export const es: Messages = {
 	colorTabIcons: 'Colorear íconos de pestañas',
 	colorTabIconsHelp:
 		'Muestra los colores de las carpetas en los íconos de archivo de las pestañas.',
+	noPhoneTabIcons: 'Los teléfonos no muestran íconos en las pestañas.',
 	settingsUnavailable:
 		'No se pudieron cargar los ajustes de color. Compruebe el acceso al archivo, restaure una copia de seguridad o actualice el complemento antes de editar.',
 	saveFailed: (error) =>

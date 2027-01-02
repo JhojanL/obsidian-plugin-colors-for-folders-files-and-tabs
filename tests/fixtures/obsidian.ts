@@ -10,6 +10,9 @@ export {
 	PluginSettingTab,
 } from './ui-controls';
 
+/** Mutable device flags; tests must restore any value they change. */
+export const Platform = { isPhone: false };
+
 /** Mutable host state read at plugin load; tests must restore any value they change. */
 export const host = { language: 'en' };
 

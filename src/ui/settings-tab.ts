@@ -1,6 +1,7 @@
 import {
 	ButtonComponent,
 	Component,
+	Platform,
 	PluginSettingTab,
 	Setting,
 	TFolder,
@@ -64,7 +65,13 @@ export class ColorSettingsTab extends PluginSettingTab {
 						[
 							['icons', t().colorIcons, t().colorIconsHelp],
 							['text', t().colorNames, t().colorNamesHelp],
-							['tabs', t().colorTabIcons, t().colorTabIconsHelp],
+							[
+								'tabs',
+								t().colorTabIcons,
+								Platform.isPhone
+									? `${t().colorTabIconsHelp} ${t().noPhoneTabIcons}`
+									: t().colorTabIconsHelp,
+							],
 						] as const
 					).map(([channel, name, desc]) => ({
 						name,

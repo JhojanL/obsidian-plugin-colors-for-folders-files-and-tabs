@@ -5,7 +5,7 @@ import { defaultSettings } from '../../src/model/settings';
 import { SettingsStore } from '../../src/settings/store';
 import { ColorWorkflow } from '../../src/settings/workflow';
 import { ColorSettingsTab } from '../../src/ui/settings-tab';
-import { TFolder } from '../fixtures/obsidian';
+import { Platform, TFolder } from '../fixtures/obsidian';
 import { MemorySettings, deferred } from '../fixtures/settings';
 import { SettingGroup } from '../fixtures/ui-controls';
 import { installObsidianDom, requireElement } from '../fixtures/dom-support';
@@ -84,6 +84,30 @@ describe('native settings state and recovery', () => {
 		expect(lookup).not.toHaveBeenCalled();
 		expect(tab.containerEl.innerHTML).toBe(before);
 	});
+	it.each([
+		[true, true],
+		[false, false],
+	])(
+		'explains the missing tab icons only on phones (phone: %s)',
+		async (isPhone, explained) => {
+			cleanups.push(() => {
+				Platform.isPhone = false;
+			});
+			Platform.isPhone = isPhone;
+			const { definitions } = await page();
+			const item = definitions
+				.flatMap((group) => group.items ?? [])
+				.find(
+					(entry) =>
+						'name' in entry && entry.name === 'Color tab icons',
+				);
+			expect(item && 'desc' in item ? item.desc : undefined).toEqual(
+				explained
+					? expect.stringContaining('Phones do not show tab icons')
+					: expect.not.stringContaining('Phones'),
+			);
+		},
+	);
 	it('renders and reloads appearance preferences without treating synchronization as an edit', async () => {
 		const { tab, store, storage } = await page(defaultSettings());
 		await store.flush();

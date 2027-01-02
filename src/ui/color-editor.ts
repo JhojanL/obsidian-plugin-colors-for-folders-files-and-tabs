@@ -25,6 +25,12 @@ import { ActionFeedback } from './feedback';
 import { ColorModal } from './modal';
 import { ColorPreview } from './preview';
 
+/** Create a unique palette ID; crypto.randomUUID is missing outside secure contexts and in older mobile web views. */
+function newColorId(): string {
+	const bytes = crypto.getRandomValues(new Uint8Array(16));
+	return `custom-${[...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** Keep custom color inputs local until Apply; picker and hex edits share one validation path. */
 export class ColorEditor extends ColorModal {
 	private readonly id: string;
@@ -42,7 +48,7 @@ export class ColorEditor extends ColorModal {
 		private readonly original?: PaletteColor,
 	) {
 		super(workflow);
-		this.id = original?.id ?? `custom-${crypto.randomUUID()}`;
+		this.id = original?.id ?? newColorId();
 		this.shownName = original
 			? shownColorName(original, workflow.store.settings.palette)
 			: '';
