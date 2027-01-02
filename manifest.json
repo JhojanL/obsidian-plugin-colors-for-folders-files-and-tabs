@@ -1,7 +1,7 @@
 {
 	"id": "colors-for-folders-files-and-tabs",
 	"name": "Colors for Folders Files and Tabs",
-	"version": "0.3.1",
+	"version": "0.3.2",
 	"minAppVersion": "1.14.4",
 	"description": "Color a folder, and its files and tab icons follow. Bring your vault to life with a custom palette, colored file explorer icons and matching tabs.",
 	"author": "Jhojan Andres Lerma Achoma",

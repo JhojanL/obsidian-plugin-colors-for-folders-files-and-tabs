@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/compare/0.3.1...0.3.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* keep the folder color button from shrinking in narrow settings ([#34](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/issues/34)) ([9fc5047](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/commit/9fc50470263d21a983d69b0f2e2061dd3e536940))
+
 ## [0.3.1](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/compare/0.3.0...0.3.1) (2027-01-02)
 
 ### Bug Fixes
