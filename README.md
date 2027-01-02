@@ -40,24 +40,33 @@ For updates or manual installation, see the [user guide](docs/USER_GUIDE.md#inst
 
 ## See it in use
 
-| Icons only (default)                                                                                                           | Icons and names (optional)                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ![Explorer with colored folder and file icons, native names and child-folder overrides.](assets/images/sidebar_icon_color.png) | ![The same Explorer with colored names enabled; Project-Alpha is blue and Project-Beta is pink under purple Projects.](assets/images/sidebar_full_color.png) |
+| Icons only (default)                                                                                                                                                             | Icons and names (optional)                                                                                               | Light appearance                                                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ![File explorer with colored folder and file icons and uncolored names. Client work is purple and its subfolder Website redesign is blue.](assets/images/sidebar_icon_color.png) | ![The same file explorer with folder and file names colored to match their icons.](assets/images/sidebar_full_color.png) | ![The same colored icons and names in light appearance, with darker shades that stay readable on a light background.](assets/images/sidebar_light.png) |
 
 **Names are not colored by default.** Turn on **Color folder and file names** in the
-plugin's Appearance section to use the presentation on the right. Tab names keep the theme's styling.
+plugin's Appearance section to color them too. Colors adjust for light and dark
+appearance, so icons and names stay readable.
 
-![Four file-backed tabs with cyan, blue, pink and yellow icons; the two README tabs have different folder colors.](assets/images/tabs_color.png)
+File icons in tabs use the same colors. Tab names keep the theme's styling.
 
-Adding a color? **Suggest color** fills in a name and color that stand apart from
-your palette. Select it again for another suggestion, or enter your own.
+![Three tabs: Launch plan with a blue icon, Sourdough bread with an orange icon and Japan 2027 with a pink icon.](assets/images/tabs_color.png)
+
+### Suggested colors
+
+**Suggest color** fills in a name and color that stand apart from your palette.
+Select it again for another suggestion, or enter your own.
 
 ![Add color dialog after selecting Suggest color, with the name Magenta, hex color #c13ad9 and a preview filled in.](assets/images/add_color.png)
 
-The Add color screenshot shows version **0.2.0** in Obsidian **1.16.2**. The others
-show the October 12, 2026 build in Obsidian **1.14.4**, where the maintainer confirmed
-normal operation. All use dark appearance and synthetic **ColorsTest** content. See
-the [image notes](assets/images/README.md).
+### Settings
+
+Edit the palette, manage folder colors and choose what gets colored in one place.
+
+![Plugin settings with the eight built-in colors, the Add color button and the first folder colors.](assets/images/config_panel_1.png)
+
+The screenshots show version **0.3.1** in Obsidian **1.16.2** with the default theme
+and made-up notes. See the [image notes](assets/images/README.md).
 
 ## First use
 
@@ -65,7 +74,9 @@ the [image notes](assets/images/README.md).
 2. Open a folder's context menu and choose **Set folder color…**.
 3. Select a named color and choose **Apply**.
 
-Choose **Use inherited color** to clear an explicit assignment. Manage colors in
+![Right-click menu of the Client work folder, with Set folder color highlighted above Use inherited color.](assets/images/folder_right_click.png)
+
+Choose **Use inherited color** to remove a folder's own color. Manage colors in
 **Settings → Colors for Folders Files and Tabs → Palette**, or run **Manage palette**
 from the command palette. See the [user guide](docs/USER_GUIDE.md) for inheritance,
 appearance preferences and settings recovery.
