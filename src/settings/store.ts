@@ -7,7 +7,6 @@ import {
 	removePaletteColor,
 } from '../model/changes';
 import type { SeedHexResolver } from '../model/palette-validation';
-import { showDefaultNames, storeDefaultNames } from '../model/palette-names';
 import { normalizeVaultPath } from '../model/paths';
 import { resolveColorIdentity } from '../model/resolve';
 import {
@@ -103,33 +102,47 @@ export class SettingsStore {
 		return this.cache.get(key) ?? null;
 	};
 
-	/** Reload external data after active I/O; queued edits from before this request are rejected. */
-	reload(): Promise<void> {
+	/**
+	 * Reload external data after active I/O; queued edits from before this request are rejected.
+	 * Resolves true when different external settings replaced an unsaved edit.
+	 */
+	reload(): Promise<boolean> {
 		const generation = ++this.generation;
 		return this.enqueue(async () => {
-			if (this.disposed) return;
+			if (this.disposed) return false;
 			const loaded = await this.read();
-			if (!this.disposed && generation === this.generation)
-				this.install(loaded);
+			return !this.disposed && generation === this.generation
+				? this.install(loaded)
+				: false;
 		});
 	}
 
-	/** Queue change against the latest settings, validating and snapshotting before any host write. */
-	update(change: (settings: ColorSettings) => ColorSettings): Promise<void> {
+	/**
+	 * Queue change against the latest settings, validating and snapshotting before any host write.
+	 * pendingReplaced tells change that different external settings just replaced an unsaved edit.
+	 */
+	update(
+		change: (
+			settings: ColorSettings,
+			pendingReplaced: boolean,
+		) => ColorSettings,
+	): Promise<void> {
 		const generation = this.generation;
 		return this.enqueue(async () => {
 			this.requireCurrent(generation);
 			if (!this.writable) throw new Error(t().recoverFirst);
 			const loaded = await this.read();
 			this.requireCurrent(generation);
-			if (
+			const pendingReplaced =
 				!loaded.writable ||
 				JSON.stringify(loaded.settings) !== this.diskFingerprint
-			)
-				this.install(loaded);
+					? this.install(loaded)
+					: false;
 			this.requireCurrent(generation);
 			if (!this.writable) throw new Error(t().recoverFirst);
-			const candidate = readSettings(change(this.settings));
+			const candidate = readSettings(
+				change(this.settings, pendingReplaced),
+			);
 			if (candidate.status !== 'valid')
 				throw new Error(t().invalidChange);
 			const fingerprint = JSON.stringify(candidate.settings);
@@ -144,9 +157,7 @@ export class SettingsStore {
 			}
 			this.requireCurrent(generation);
 			try {
-				await this.storage.saveData(
-					storeDefaultNames(candidate.settings),
-				);
+				await this.storage.saveData(candidate.settings);
 				this.diskFingerprint = fingerprint;
 				this.writeError = null;
 			} catch (error) {
@@ -161,9 +172,12 @@ export class SettingsStore {
 		});
 	}
 
-	/** Retry the retained snapshot; a changed external payload still wins the pre-save conflict check. */
+	/** Retry the retained snapshot; external settings that replaced it are kept and the lost edit is reported. */
 	retrySave(): Promise<void> {
-		return this.update((settings) => settings);
+		return this.update((settings, pendingReplaced) => {
+			if (pendingReplaced) throw new Error(t().pendingReplaced);
+			return settings;
+		});
 	}
 
 	/** Set paletteId on folderPath; null clears the assignment and restores inheritance. */
@@ -229,25 +243,31 @@ export class SettingsStore {
 
 	/** Validate the host read, failing read-only if data.json is unreadable or malformed JSON. */
 	private async read(): Promise<SettingsRead> {
-		let loaded: SettingsRead;
 		try {
-			loaded = readSettings(await this.storage.loadData());
+			return readSettings(await this.storage.loadData());
 		} catch {
-			loaded = {
+			return {
 				settings: defaultSettings(),
 				status: 'load-error',
 				writable: false,
 			};
 		}
-		return { ...loaded, settings: showDefaultNames(loaded.settings) };
 	}
 
-	/** Install loaded data and its comparison baseline without automatically saving migrations or repairs. */
-	private install(loaded: SettingsRead): void {
+	/**
+	 * Install loaded data and its comparison baseline without automatically saving migrations or repairs.
+	 * Returns whether it replaced an unsaved edit; an edit that did reach the disk is saved, not replaced.
+	 */
+	private install(loaded: SettingsRead): boolean {
+		const fingerprint = JSON.stringify(loaded.settings);
+		const pendingReplaced =
+			this.hasUnsavedChanges &&
+			fingerprint !== JSON.stringify(this.settings);
 		this.current = loaded;
-		this.diskFingerprint = JSON.stringify(loaded.settings);
+		this.diskFingerprint = fingerprint;
 		this.writeError = null;
 		this.invalidate();
+		return pendingReplaced;
 	}
 
 	/** Publish persistence state as well as model changes without discarding cached identities. */
@@ -263,9 +283,12 @@ export class SettingsStore {
 	}
 
 	/** Queue operation after preceding I/O; failure rejects its caller without poisoning later operations. */
-	private enqueue(operation: () => Promise<void>): Promise<void> {
+	private enqueue<T>(operation: () => Promise<T>): Promise<T> {
 		const pending = this.queue.then(operation);
-		this.queue = pending.catch(() => {});
+		this.queue = pending.then(
+			() => {},
+			() => {},
+		);
 		return pending;
 	}
 }

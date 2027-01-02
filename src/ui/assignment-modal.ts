@@ -1,5 +1,6 @@
 import { Setting, setIcon, type ButtonComponent } from 'obsidian';
 import { t } from '../i18n';
+import { shownColorName } from '../model/palette-names';
 import type { ColorWorkflow } from '../settings/workflow';
 import { ActionFeedback } from './feedback';
 import { ColorModal } from './modal';
@@ -95,24 +96,25 @@ export class AssignmentModal extends ColorModal {
 			});
 		/** Announce current inheritance, keep save warnings visible, and refresh action availability. */
 		update = (): void => {
-			const identity = this.workflow.store.resolve({
+			const { store } = this.workflow;
+			const identity = store.resolve({
 				path: this.path,
 				kind: 'folder',
 			});
-			summary.setText(
-				identity
-					? identity.assignedPath === this.path
-						? t().assignedColor(identity.color.name)
-						: t().inheritedColor(
-								identity.color.name,
-								identity.assignedPath,
-							)
-					: t().noInheritedColor,
-			);
-			unsaved.hidden = !this.workflow.store.hasUnsavedChanges;
-			unsaved.setText(
-				this.workflow.store.hasUnsavedChanges ? t().notSavedYet : '',
-			);
+			let description = t().noInheritedColor;
+			if (identity) {
+				const name = shownColorName(
+					identity.color,
+					store.settings.palette,
+				);
+				description =
+					identity.assignedPath === this.path
+						? t().assignedColor(name)
+						: t().inheritedColor(name, identity.assignedPath);
+			}
+			summary.setText(description);
+			unsaved.hidden = !store.hasUnsavedChanges;
+			unsaved.setText(store.hasUnsavedChanges ? t().notSavedYet : '');
 			apply?.setDisabled(
 				!panel.selection ||
 					feedback.running ||

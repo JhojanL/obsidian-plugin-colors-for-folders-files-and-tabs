@@ -4,7 +4,9 @@ import { assignFolder } from '../../src/model/changes';
 import { defaultSettings } from '../../src/model/settings';
 import type { ColorSettings } from '../../src/model/types';
 import { createSettingsStorage } from '../../src/settings/storage';
+import { reloadSettings } from '../../src/settings/notices';
 import { SettingsStore } from '../../src/settings/store';
+import { Notice } from '../fixtures/obsidian';
 import { MemorySettings, deferred } from '../fixtures/settings';
 
 /** bytes holds exact data.json text; null represents a missing file. Like the host, loads and saves swallow disk failures. */
@@ -284,10 +286,64 @@ describe('native settings protection', () => {
 		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
 			'could not be saved',
 		);
-		await store.retrySave();
+		await expect(store.retrySave()).rejects.toThrow('changed elsewhere');
 		expect(store.settings.assignments).toEqual({ External: 'blue' });
 		expect(store.hasUnsavedChanges).toBe(false);
 		expect(file.bytes).toBe(external);
+		// Nothing is pending any more, so later edits apply to the external settings.
+		await store.setAssignment('B', 'green');
+		expect(store.settings.assignments).toEqual({
+			External: 'blue',
+			B: 'green',
+		});
+	});
+
+	it('still follows a folder rename when an external change replaced a pending edit', async () => {
+		const { file, store, writeDisk } = nativeSettings();
+		await store.reload();
+		writeDisk.mockRejectedValueOnce(new Error('EPERM'));
+		await expect(store.setAssignment('A', 'red')).rejects.toThrow();
+		file.bytes = JSON.stringify(
+			assignFolder(defaultSettings(), 'Old', 'blue'),
+		);
+		await store.moveFolder('Old', 'New');
+		expect(store.settings.assignments).toEqual({ New: 'blue' });
+	});
+
+	it.each([
+		['replaced the unsaved edit', 'Other', true],
+		['matches the unsaved edit', 'A', false],
+	])(
+		'tells the user only about a real loss when synchronized data %s',
+		async (_, folder, lost) => {
+			Notice.messages.length = 0;
+			const { file, store, writeDisk } = nativeSettings();
+			await reloadSettings(store);
+			writeDisk.mockRejectedValueOnce(new Error('EPERM'));
+			await expect(store.setAssignment('A', 'red')).rejects.toThrow();
+			file.bytes = JSON.stringify(
+				assignFolder(defaultSettings(), folder, 'red'),
+			);
+			await reloadSettings(store);
+			expect(store.settings.assignments).toEqual({ [folder]: 'red' });
+			expect(Notice.messages).toEqual(
+				lost ? [expect.stringContaining('were not kept')] : [],
+			);
+		},
+	);
+
+	it('never looks outside the plugin folder when its location is unknown', async () => {
+		const { store, plugin, read } = nativeSettings(
+			JSON.stringify(defaultSettings()),
+		);
+		await store.reload();
+		delete plugin.manifest.dir;
+		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
+			'Storage unavailable.',
+		);
+		expect(store.hasUnsavedChanges).toBe(true);
+		expect(plugin.saveData).not.toHaveBeenCalled();
+		expect(read).not.toHaveBeenCalled();
 	});
 });
 

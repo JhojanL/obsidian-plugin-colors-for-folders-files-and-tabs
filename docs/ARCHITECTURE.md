@@ -41,10 +41,10 @@ There are no added runtime packages in the current production bundle.
   back after each save, because Obsidian resolves `saveData()` even when the disk
   write failed; an unconfirmed save stays unsaved and can be retried.
 - Interface text lives in one typed object per language, selected once at load with
-  `getLanguage()`; unsupported languages use English. `data.json` always stores the
-  English default color names, so its contents do not depend on the language.
-  Names are translated after reading and restored before saving, except when that
-  would repeat another color's name.
+  `getLanguage()`; unsupported languages use English. `SettingsStore` and `data.json`
+  hold names as stored, with English names for untouched built-in colors.
+  `shownColorName()` translates them only where a name is displayed or compared, so a
+  translation is never saved as a name the user chose.
 - Internal host assumptions belong in guarded adapters. Avoid framework rewrites,
   global DOM scans, persistent computed-style caches and new runtime dependencies.
 - Native names, controls, focus and selection remain meaningful without color.

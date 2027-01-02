@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { nameKey, shownColorName } from './palette-names';
 import { readColorSeed } from './settings';
 import type { ColorSeed, PaletteColor } from './types';
 
@@ -9,9 +10,14 @@ export interface PaletteColorErrors {
 	readonly hexError: string;
 }
 
-/** Compare name using Unicode compatibility normalization, lowercase text, and collapsed whitespace; display text is unchanged. */
-function nameKey(name: string): string {
-	return name.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
+/** List comparison keys for every stored and shown name in palette; both must stay unique across languages. */
+function takenNames(palette: readonly PaletteColor[]): Set<string> {
+	return new Set(
+		palette.flatMap((color) => [
+			nameKey(color.name),
+			nameKey(shownColorName(color, palette)),
+		]),
+	);
 }
 
 /** Append the lowest number, from first upward, that leaves base unused in palette. */
@@ -20,7 +26,7 @@ function numberedName(
 	base: string,
 	first: number,
 ): string {
-	const names = new Set(palette.map((color) => nameKey(color.name)));
+	const names = takenNames(palette);
 	let number = first;
 	while (names.has(nameKey(`${base} ${number}`))) number++;
 	return `${base} ${number}`;
@@ -36,8 +42,7 @@ export function uniqueColorName(
 	palette: readonly PaletteColor[],
 	name: string,
 ): string {
-	const key = nameKey(name);
-	return palette.some((color) => nameKey(color.name) === key)
+	return takenNames(palette).has(nameKey(name))
 		? numberedName(palette, name, 2)
 		: name;
 }
@@ -56,13 +61,21 @@ export function paletteColorErrors(
 ): PaletteColorErrors {
 	const others = palette.filter((entry) => entry.id !== color.id);
 	const name = nameKey(color.name);
-	const sameName = others.find((entry) => nameKey(entry.name) === name);
+	const shown = (entry: PaletteColor): string =>
+		shownColorName(entry, palette);
+	const sameShown = others.find((entry) => nameKey(shown(entry)) === name);
+	// A translated built-in color still stores its English name, which the user cannot see.
+	const sameStored = others.find((entry) => nameKey(entry.name) === name);
 	const hex = hexKey(resolveSeedHex(color.seed));
 	const sameHex = hex
 		? others.find((entry) => hexKey(resolveSeedHex(entry.seed)) === hex)
 		: undefined;
 	return {
-		nameError: sameName ? t().nameExists(sameName.name) : '',
-		hexError: sameHex ? t().hexExists(sameHex.name) : '',
+		nameError: sameShown
+			? t().nameExists(shown(sameShown))
+			: sameStored
+				? t().nameReserved(sameStored.name, shown(sameStored))
+				: '',
+		hexError: sameHex ? t().hexExists(shown(sameHex)) : '',
 	};
 }

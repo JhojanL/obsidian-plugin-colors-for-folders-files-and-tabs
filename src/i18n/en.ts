@@ -52,6 +52,9 @@ export const en = {
 	nameRequired: 'Enter a color name.',
 	hexRequired: 'Enter six hex digits, such as #8b6cef.',
 	nameExists: (name: string) => `A color named "${name}" already exists.`,
+	/** name is the stored English name of a built-in color; shown is the translation the user sees for it. */
+	nameReserved: (name: string, shown: string) =>
+		`"${name}" is the English name of "${shown}". Choose another name.`,
 	hexExists: (name: string) => `This color already exists as "${name}".`,
 
 	// Removal dialog
@@ -102,6 +105,8 @@ export const en = {
 	pluginUnloaded: 'The color plugin has been unloaded.',
 	changedExternally: 'Color settings changed externally; retry the edit.',
 	fileNotSaved: 'The settings file could not be saved.',
+	pendingReplaced:
+		'Color settings were changed elsewhere, so your unsaved changes were not kept. Check the current settings and try again.',
 	colorMissing: 'The selected palette color does not exist.',
 	folderRequired: 'A non-root vault folder path is required.',
 	moveConflict:
