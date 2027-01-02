@@ -119,8 +119,12 @@ The plugin is available in English and Spanish. It follows Obsidian's language,
 set in **Settings → General → Language**; other languages show English. Restart
 Obsidian after changing it.
 
-Names of built-in colors follow the language until you rename them. Names you
-choose and your assignments never change. This guide uses the English names.
+Built-in colors with their original English name are shown in Obsidian's language.
+The plugin always saves that English name, so changing the language does not change
+your settings. Names you choose stay as you typed them, with one exception: giving a
+built-in color its original English name makes it follow the language again. Another
+color cannot use that English name while the built-in color keeps it. This guide uses
+the English names.
 
 ## Commands and keyboard use
 
@@ -137,7 +141,9 @@ disable Scan Mode using **Caps Lock + Space** before toggling switches. See
 Edits save automatically when applied. Controls involved in a save pause while it
 is pending. A failed save keeps the edit visible for the current session and offers
 **Retry saving** in Settings. Resolve the storage problem and retry before reloading
-or closing Obsidian. Validation errors instead require correcting the input.
+or closing Obsidian. If another device or program changes the settings file first, the
+plugin keeps those settings and tells you that the unsaved edit was not kept.
+Validation errors instead require correcting the input.
 
 Damaged, unreadable or newer-format settings disable editing and preserve the
 saved file. A first installation with no settings file remains writable; loading

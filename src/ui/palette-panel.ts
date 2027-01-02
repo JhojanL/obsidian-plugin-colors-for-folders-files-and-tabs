@@ -1,5 +1,6 @@
 import { ButtonComponent, Component, Setting } from 'obsidian';
 import { t } from '../i18n';
+import { shownColorName } from '../model/palette-names';
 import type { ColorWorkflow } from '../settings/workflow';
 import { captureFocus } from './focus';
 import { ColorPreview, type PreviewTarget } from './preview';
@@ -83,6 +84,7 @@ export class PalettePanel extends Component {
 		this.grid.empty();
 		this.targets = [];
 		for (const color of palette) {
+			const name = shownColorName(color, palette);
 			const chosen = color.id === this.selectedId;
 			const row = this.grid.createDiv({
 				cls: chosen
@@ -97,7 +99,7 @@ export class PalettePanel extends Component {
 					this.options.onSelect?.(color.id);
 				});
 			button.buttonEl.addClass('cfft-palette-select');
-			button.buttonEl.setAttribute('aria-label', color.name);
+			button.buttonEl.setAttribute('aria-label', name);
 			button.buttonEl.setAttribute('aria-pressed', String(chosen));
 			button.buttonEl.dataset.cfftFocus = `palette-${color.id}`;
 			button.buttonEl.createSpan({
@@ -109,19 +111,19 @@ export class PalettePanel extends Component {
 			});
 			label.createSpan({
 				cls: 'cfft-color-name',
-				text: color.name,
+				text: name,
 			});
 			this.targets.push({ element: button.buttonEl, color });
 			for (const [action, label, icon, callback] of [
 				[
 					'edit',
-					t().editNamedColor(color.name),
+					t().editNamedColor(name),
 					'pencil',
 					() => this.workflow.editColor(color),
 				],
 				[
 					'delete',
-					t().deleteNamedColor(color.name),
+					t().deleteNamedColor(name),
 					'trash-2',
 					() => this.workflow.removeColor(color.id),
 				],
@@ -145,7 +147,9 @@ export class PalettePanel extends Component {
 			});
 		const color = palette.find((entry) => entry.id === this.selectedId);
 		this.status.setText(
-			color ? t().selectedColor(color.name) : t().selectColor,
+			color
+				? t().selectedColor(shownColorName(color, palette))
+				: t().selectColor,
 		);
 		this.add.setDisabled(!this.workflow.store.writable);
 		this.preview.render();

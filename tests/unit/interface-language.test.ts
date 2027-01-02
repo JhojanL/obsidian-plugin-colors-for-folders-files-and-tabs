@@ -160,13 +160,18 @@ describe('Spanish controls', () => {
 	beforeEach(() => setLanguage('es'));
 
 	it('leaves no English text in settings or dialogs', async () => {
-		const english = new Set(
-			texts(en)
-				.map(([, text]) => text)
-				.filter(
-					(text) => !['Color', 'Coral', 'Magenta'].includes(text),
-				),
-		);
+		// Placeholders match any value, so "Edit Rojo" counts as English too.
+		const english = texts(en)
+			.map(([, text]) => text)
+			.filter((text) => !['Color', 'Coral', 'Magenta'].includes(text))
+			.map(
+				(text) =>
+					new RegExp(
+						`^${text
+							.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+							.replace(/First|Second/g, '.+')}$`,
+					),
+			);
 		const { app, workflow, store } = await fixture({
 			...assignFolder(defaultSettings(), 'Projects', 'red'),
 		});
@@ -212,7 +217,11 @@ describe('Spanish controls', () => {
 				'¿Quiere eliminar Rojo de la paleta?',
 			]),
 		);
-		expect(shown.filter((text) => english.has(text))).toEqual([]);
+		expect(
+			shown.filter((text) =>
+				english.some((pattern) => pattern.test(text)),
+			),
+		).toEqual([]);
 	});
 
 	it('keeps focus keys independent of the language', async () => {
@@ -240,14 +249,31 @@ describe('Spanish controls', () => {
 		expect(suggest.textContent).toBe('Sugerir color');
 		const suggested = Array.from({ length: 15 }, () => {
 			suggest.click();
-			return requireElement<HTMLInputElement>(
-				document,
-				'[aria-label="Nombre del color"]',
-			).value;
+			return ['Nombre del color', 'Color hexadecimal'].map(
+				(label) =>
+					requireElement<HTMLInputElement>(
+						document,
+						`[aria-label="${label}"]`,
+					).value,
+			);
 		});
-		expect(suggested.sort()).toEqual(
-			Object.values(es.suggestedNames).sort(),
-		);
+		expect(Object.fromEntries(suggested)).toEqual({
+			Magenta: '#c13ad9',
+			Índigo: '#5a5ac4',
+			Celeste: '#32aef5',
+			Esmeralda: '#129e71',
+			Fresa: '#ee7392',
+			Coral: '#ff6c4f',
+			Lima: '#9fbe00',
+			Marrón: '#925b25',
+			Vino: '#a6344a',
+			Pizarra: '#687c99',
+			'Verde bosque': '#4d7c49',
+			Arena: '#d4b892',
+			Lavanda: '#a9a6f1',
+			Salvia: '#789d81',
+			Malva: '#a77696',
+		});
 	});
 
 	it('translates commands and menus while keeping command IDs', async () => {
@@ -306,79 +332,149 @@ describe('Spanish controls', () => {
 	});
 });
 
-describe('default color names', () => {
-	it('translates untouched names without saving or marking changes', async () => {
+describe('built-in color names', () => {
+	/** Read the names shown in the palette dialog, in order. */
+	function shownNames(workflow: ColorWorkflow): string[] {
+		workflow.managePalette();
+		return [...document.querySelectorAll('.cfft-color-name')].map(
+			(element) => element.textContent ?? '',
+		);
+	}
+	/** Edit the color with id through its dialog; empty fields keep their current value. */
+	async function edit(
+		{ store, workflow }: Awaited<ReturnType<typeof fixture>>,
+		id: string,
+		{ name = '', hex = '' },
+	) {
+		workflow.editColor(
+			store.settings.palette.find((color) => color.id === id),
+		);
+		for (const [label, value] of [
+			[t().colorName, name],
+			[t().hexColor, hex],
+		]) {
+			if (!value) continue;
+			const input = requireElement<HTMLInputElement>(
+				document,
+				`[aria-label="${label}"]`,
+			);
+			input.value = value;
+			input.dispatchEvent(new Event('input'));
+		}
+		requireElement<HTMLButtonElement>(
+			document,
+			'.cfft-dialog-actions .mod-cta',
+		).click();
+		await store.flush();
+	}
+	/** Show the same stored data in another language, as a restart would. */
+	async function restart(language: string, data: unknown) {
+		document.body.replaceChildren();
+		setLanguage(language);
+		return fixture(data);
+	}
+
+	it('shows untouched names in Spanish and stores them in English', async () => {
 		setLanguage('es');
-		const { storage, store } = await fixture(defaultSettings());
-		expect(names(store.settings)).toEqual(SPANISH_NAMES);
+		const { storage, store, workflow } = await fixture(defaultSettings());
+		expect(shownNames(workflow)).toEqual(SPANISH_NAMES);
 		expect(store.hasUnsavedChanges).toBe(false);
 		expect(storage.saveData).not.toHaveBeenCalled();
-	});
-
-	it.each([
-		['a first installation', null],
-		['existing settings', defaultSettings()],
-	])('saves the same names as English for %s', async (_case, data) => {
-		setLanguage('es');
-		const { storage, store } = await fixture(data);
 		await store.setAssignment('Projects', 'red');
 		expect(storage.saves).toEqual([
 			assignFolder(defaultSettings(), 'Projects', 'red'),
 		]);
-		expect(names(store.settings)).toEqual(SPANISH_NAMES);
-		expect(store.hasUnsavedChanges).toBe(false);
-		setLanguage('en');
-		await store.reload();
-		expect(names(store.settings)).toEqual(names(defaultSettings()));
 	});
 
-	it('keeps names the user chose, in either language', async () => {
-		const chosen = renamed(defaultSettings(), 'red', 'Trabajo');
+	it('keeps the stored name when only the hex value changes', async () => {
 		setLanguage('es');
-		const { storage, store } = await fixture(chosen);
-		expect(names(store.settings)[0]).toBe('Trabajo');
-		await store.putColor({ id: 'blue', name: 'Mar', seed: '#1133aa' });
-		expect(storage.saves[0]?.palette.map(({ name }) => name)).toEqual(
-			'Trabajo Orange Yellow Green Cyan Mar Purple Pink'.split(' '),
-		);
-		setLanguage('en');
-		const spanishByHand = await fixture(
-			renamed(defaultSettings(), 'red', 'Rojo'),
-		);
-		expect(names(spanishByHand.store.settings)[0]).toBe('Rojo');
-	});
-
-	it('never shows or saves the same name twice', async () => {
-		const custom = {
-			id: 'custom-1',
-			name: 'rojo',
-			seed: '#aa1122',
-		} as const;
-		setLanguage('es');
-		const existing = await fixture({
-			...defaultSettings(),
-			palette: [...defaultSettings().palette, custom],
+		const spanish = await fixture();
+		await edit(spanish, 'red', { hex: '#123456' });
+		expect(spanish.storage.saves[0]?.palette[0]).toEqual({
+			id: 'red',
+			name: 'Red',
+			seed: '#123456',
 		});
-		expect(names(existing.store.settings)).toEqual([
+	});
+
+	it.each(['Rojo', 'Trabajo'])(
+		'keeps "%s", typed in English, after changes made in Spanish',
+		async (name) => {
+			const english = await fixture();
+			await edit(english, 'red', { name });
+			const spanish = await restart('es', english.storage.data);
+			expect(shownNames(spanish.workflow)[0]).toBe(name);
+			await spanish.store.setColoring('text', true);
+			const again = await restart('en', spanish.storage.data);
+			expect(shownNames(again.workflow)[0]).toBe(name);
+		},
+	);
+
+	it('treats the original English name as the default name at once', async () => {
+		setLanguage('es');
+		const spanish = await fixture(
+			renamed(defaultSettings(), 'red', 'Trabajo'),
+		);
+		await edit(spanish, 'red', { name: 'Red' });
+		expect(shownNames(spanish.workflow)[0]).toBe('Rojo');
+		await spanish.store.setColoring('text', true);
+		expect(names(spanish.store.settings)[0]).toBe('Red');
+	});
+
+	it('explains why a hidden English name cannot be used', async () => {
+		setLanguage('es');
+		const { storage, store } = await fixture();
+		const custom = { id: 'custom-1', seed: '#aa1122' } as const;
+		await expect(
+			store.putColor({ ...custom, name: 'Red' }),
+		).rejects.toThrow('«Red» es el nombre en inglés de «Rojo».');
+		await expect(
+			store.putColor({ ...custom, name: 'rojo' }),
+		).rejects.toThrow('Ya existe un color llamado «Rojo».');
+		expect(storage.saves).toEqual([]);
+		// Once the built-in color has another name, its English name is free.
+		await store.putColor({ ...defaultSettings().palette[0]!, name: 'Uno' });
+		await store.putColor({ ...custom, name: 'Red' });
+		expect(names(store.settings)).toContain('Red');
+	});
+
+	it('never shows the same name twice and leaves both colors editable', async () => {
+		setLanguage('es');
+		const spanish = await fixture({
+			...defaultSettings(),
+			palette: [
+				...defaultSettings().palette,
+				{ id: 'custom-1', name: 'rojo', seed: '#aa1122' },
+			],
+		});
+		expect(shownNames(spanish.workflow)).toEqual([
 			'Red',
 			...SPANISH_NAMES.slice(1),
 			'rojo',
 		]);
-		const { storage, store } = await fixture();
-		await expect(store.putColor(custom)).rejects.toThrow(
-			'Ya existe un color llamado «Rojo».',
-		);
-		await store.putColor({ ...custom, name: 'Red' });
-		const saved = storage.saves[0]!.palette.map(({ name }) => name);
-		expect(new Set(saved).size).toBe(saved.length);
-		await store.reload();
-		expect(names(store.settings)).toEqual([...SPANISH_NAMES, 'Red']);
+		document.body.replaceChildren();
+		await edit(spanish, 'custom-1', { hex: '#aa1133' });
+		document.body.replaceChildren();
+		await edit(spanish, 'red', { hex: '#aa1144' });
+		expect(spanish.storage.saves[1]?.palette).toEqual([
+			{ id: 'red', name: 'Red', seed: '#aa1144' },
+			...defaultSettings().palette.slice(1),
+			{ id: 'custom-1', name: 'rojo', seed: '#aa1133' },
+		]);
+	});
+
+	it('notices an external rename that reads the same in Spanish', async () => {
+		setLanguage('es');
+		const { storage, store } = await fixture(defaultSettings());
+		storage.data = renamed(defaultSettings(), 'red', 'Rojo');
+		await store.setAssignment('Projects', 'blue');
+		expect(names(storage.saves[0]!)[0]).toBe('Rojo');
 	});
 
 	it('translates the defaults shown while saved data is protected', async () => {
 		setLanguage('es');
-		const { store } = await fixture({ schemaVersion: 99 });
+		const { store, workflow } = await fixture({ schemaVersion: 99 });
 		expect(store.writable).toBe(false);
-		expect(names(store.settings)).toEqual(SPANISH_NAMES);
+		expect(shownNames(workflow)).toEqual(SPANISH_NAMES);
 	});
 });

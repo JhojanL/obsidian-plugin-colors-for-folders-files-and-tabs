@@ -73,12 +73,17 @@ export class ColorWorkflow {
 		});
 	}
 
-	/** Delete paletteId only after reviewedReferences still matches the latest disk/model assignments. */
+	/**
+	 * Delete paletteId only while reviewedReferences still matches the latest disk/model assignments.
+	 * A color that is already gone passes unchanged, so repeating a removal whose save failed retries that save.
+	 */
 	deleteColor(
 		paletteId: string,
 		reviewedReferences: readonly string[],
 	): Promise<void> {
 		return this.store.update((settings) => {
+			if (!settings.palette.some((color) => color.id === paletteId))
+				return settings;
 			const references = Object.entries(settings.assignments)
 				.filter(([, id]) => id === paletteId)
 				.map(([path]) => path)

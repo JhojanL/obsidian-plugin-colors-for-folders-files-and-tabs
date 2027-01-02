@@ -4,7 +4,9 @@ import { assignFolder } from '../../src/model/changes';
 import { defaultSettings } from '../../src/model/settings';
 import type { ColorSettings } from '../../src/model/types';
 import { createSettingsStorage } from '../../src/settings/storage';
+import { reportReplacedEdit } from '../../src/settings/notices';
 import { SettingsStore } from '../../src/settings/store';
+import { Notice } from '../fixtures/obsidian';
 import { MemorySettings, deferred } from '../fixtures/settings';
 
 /** bytes holds exact data.json text; null represents a missing file. Like the host, loads and saves swallow disk failures. */
@@ -62,7 +64,10 @@ function nativeSettings(bytes: string | null = null) {
 		read,
 		stat,
 		writeDisk,
-		store: new SettingsStore(createSettingsStorage(plugin)),
+		store: new SettingsStore(
+			createSettingsStorage(plugin),
+			reportReplacedEdit,
+		),
 	};
 }
 
@@ -288,6 +293,62 @@ describe('native settings protection', () => {
 		expect(store.settings.assignments).toEqual({ External: 'blue' });
 		expect(store.hasUnsavedChanges).toBe(false);
 		expect(file.bytes).toBe(external);
+	});
+
+	it.each<[string, (store: SettingsStore) => Promise<void>, object]>([
+		['a retry', (store) => store.retrySave(), { Old: 'blue' }],
+		[
+			'a folder rename',
+			(store) => store.moveFolder('Old', 'New'),
+			{ New: 'blue' },
+		],
+		['a reload', (store) => store.reload(), { Old: 'blue' }],
+	])(
+		'tells the user once when %s finds that other settings replaced an unsaved edit',
+		async (_, action, assignments) => {
+			Notice.messages.length = 0;
+			const { file, store, writeDisk } = nativeSettings();
+			await store.reload();
+			writeDisk.mockRejectedValueOnce(new Error('EPERM'));
+			await expect(store.setAssignment('A', 'red')).rejects.toThrow();
+			file.bytes = JSON.stringify(
+				assignFolder(defaultSettings(), 'Old', 'blue'),
+			);
+			await action(store);
+			await store.reload();
+			expect(store.settings.assignments).toEqual(assignments);
+			expect(Notice.messages).toEqual([
+				expect.stringContaining('were not kept'),
+			]);
+		},
+	);
+
+	it('reports no loss when the other settings already contain the unsaved edit', async () => {
+		Notice.messages.length = 0;
+		const { file, store, writeDisk } = nativeSettings();
+		await store.reload();
+		writeDisk.mockRejectedValueOnce(new Error('EPERM'));
+		await expect(store.setAssignment('A', 'red')).rejects.toThrow();
+		file.bytes = JSON.stringify(
+			assignFolder(defaultSettings(), 'A', 'red'),
+		);
+		await store.reload();
+		expect(store.hasUnsavedChanges).toBe(false);
+		expect(Notice.messages).toEqual([]);
+	});
+
+	it('never looks outside the plugin folder when its location is unknown', async () => {
+		const { store, plugin, read } = nativeSettings(
+			JSON.stringify(defaultSettings()),
+		);
+		await store.reload();
+		delete plugin.manifest.dir;
+		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
+			'Storage unavailable.',
+		);
+		expect(store.hasUnsavedChanges).toBe(true);
+		expect(plugin.saveData).not.toHaveBeenCalled();
+		expect(read).not.toHaveBeenCalled();
 	});
 });
 
