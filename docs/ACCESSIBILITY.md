@@ -35,10 +35,13 @@ on measured, composited backgrounds. Colors adapt to appearance and descendants
 use subtle variations. If a surface cannot be measured safely, or CSS feedback
 invalidates its foreground, the affected document uses native foregrounds.
 This fallback preserves host styling; it does not certify the theme's contrast.
+Error messages mix the theme's error color with its normal text color, because the
+Default light theme's error color alone measures 4.20:1. Native buttons keep the
+theme's colors, which can be lower.
 
 Plugin-scoped layout rules center inserted Explorer glyphs while preserving
-indentation, row height, disclosure controls and long-label behavior. **Color names**
-is disabled by default. Focus, selected state and folder/file names remain native cues.
+indentation, row height, disclosure controls and long-label behavior. Coloring of names
+is off by default. Focus, selected state and folder/file names remain native cues.
 
 ## Recorded Windows scope
 

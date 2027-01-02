@@ -8,6 +8,7 @@ import { readMode } from '../adapters/appearance';
 import { suggestColors, type ColorSuggestion } from '../color/suggest';
 import type { AppearanceMode } from '../color/variants';
 import { t } from '../i18n';
+import { shownColorName } from '../model/palette-names';
 import {
 	nextColorName,
 	uniqueColorName,
@@ -33,6 +34,8 @@ function newColorId(): string {
 /** Keep custom color inputs local until Apply; picker and hex edits share one validation path. */
 export class ColorEditor extends ColorModal {
 	private readonly id: string;
+	/** Name of the edited color as first shown; empty for a new color. */
+	private readonly shownName: string;
 	private name = '';
 	private hex = '#8b6cef';
 	private seedChanged = false;
@@ -46,7 +49,17 @@ export class ColorEditor extends ColorModal {
 	) {
 		super(workflow);
 		this.id = original?.id ?? newColorId();
-		this.name = original?.name ?? '';
+		this.shownName = original
+			? shownColorName(original, workflow.store.settings.palette)
+			: '';
+		this.name = this.shownName;
+	}
+
+	/** Choose the name to save; an unedited field keeps the stored name instead of its translation. */
+	private savedName(): string {
+		return this.original && this.name.trim() === this.shownName
+			? this.original.name
+			: this.name;
 	}
 
 	/** Step past the current draft so repeated requests cycle through the ranking for mode. */
@@ -255,7 +268,7 @@ export class ColorEditor extends ColorModal {
 		/** Validate edits while open; showErrors also exposes the initially empty name error on submission. */
 		validate = (showErrors = false): void => {
 			if (!this.opened) return;
-			const result = readColorDraft(this.id, this.name, this.hex, {
+			const result = readColorDraft(this.id, this.savedName(), this.hex, {
 				palette: this.workflow.store.settings.palette,
 				resolveSeedHex,
 				retainedSeed: !this.seedChanged
@@ -284,7 +297,7 @@ export class ColorEditor extends ColorModal {
 					feedback.running ||
 					!this.workflow.store.writable,
 			);
-			label.setText(this.draft?.name || t().folderPreview);
+			label.setText(this.name.trim() || t().folderPreview);
 			sample.hidden = !this.draft;
 			preview.render();
 		};

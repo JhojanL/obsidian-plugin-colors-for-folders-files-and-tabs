@@ -67,8 +67,9 @@ only within its recorded scope. Documentation edits do not require redeployment.
   recovers editing. Simulated permission failures must be labeled as simulated.
 - Save failures retain a visible unsaved edit and support Retry saving. On Windows,
   `attrib +R` on ColorsTest's `data.json` causes a real one; clear it afterwards. Rejected
-  validation must not claim a saved or retained edit. Test reload/restart persistence
-  separately, restoring the original settings afterwards.
+  validation must not claim a saved or retained edit. Repeating a failed removal must
+  retry it, and external settings that replace an unsaved edit must be reported. Test
+  reload/restart persistence separately, restoring the original settings afterwards.
 - Assignment, override, clearing, palette edits and folder renames/deletions retain
   identity. Duplicate-title, pinned/deferred tabs and unsupported views behave safely.
 

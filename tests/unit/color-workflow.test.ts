@@ -279,7 +279,8 @@ describe('custom color input', () => {
 			expect(readColorDraft('custom-1', 'Valid name', hex)).toEqual({
 				color: null,
 				nameError: '',
-				hexError: 'Enter six hex digits, such as #8b6cef.',
+				hexError:
+					'Enter # followed by six hex digits, such as #8b6cef.',
 			});
 		},
 	);
@@ -309,7 +310,9 @@ describe('custom color input', () => {
 		expect(input('Hex color', '#oops').getAttribute('aria-invalid')).toBe(
 			'true',
 		);
-		expect(document.body.textContent).toContain('Enter six hex digits');
+		expect(document.body.textContent).toContain(
+			'Enter # followed by six hex digits, such as',
+		);
 		button('Cancel').click();
 		expect(store.settings.palette).toEqual(defaultSettings().palette);
 		expect(storage.saveData).not.toHaveBeenCalled();
@@ -478,7 +481,9 @@ describe('custom color input', () => {
 		storage.saveData.mockRejectedValueOnce(new Error('Disk unavailable'));
 		button('Apply').click();
 		await store.flush();
-		expect(document.body.textContent).toContain('Unsaved changes are kept');
+		expect(document.body.textContent).toContain(
+			'Your changes are kept for now',
+		);
 		expect(document.querySelector('.cfft-modal')).not.toBeNull();
 		const id = store.settings.palette.find(
 			(color) => color.name === 'My custom',
@@ -553,7 +558,7 @@ describe('folder assignment and palette management', () => {
 		await store.flush();
 		await Promise.resolve();
 		expect(document.querySelector('.cfft-error')?.textContent).toContain(
-			'Choose it again.',
+			'choose a folder again.',
 		);
 		expect(
 			document.querySelector('.cfft-error')?.textContent,
@@ -587,7 +592,7 @@ describe('folder assignment and palette management', () => {
 		read.resolve(null);
 		await reload;
 		expect(document.querySelector('.cfft-error')?.textContent).toContain(
-			'retry the edit',
+			'changed while you were editing',
 		);
 		expect(
 			document.querySelector('.cfft-error')?.textContent,
@@ -690,10 +695,10 @@ describe('folder assignment and palette management', () => {
 		);
 		workflow.removeColor('blue');
 		expect(document.body.textContent).toContain(
-			'1 explicit folder assignment',
+			'This color is set on 1 folder.',
 		);
 		expect(document.body.textContent).toContain(
-			'nearest remaining colored ancestor',
+			'closest parent folder that still has one',
 		);
 		button('Cancel').click();
 		expect(storage.saveData).not.toHaveBeenCalled();
@@ -716,7 +721,9 @@ describe('folder assignment and palette management', () => {
 		storage.data = assignFolder(store.settings, 'Archive', 'blue');
 		button('Remove color').click();
 		await store.flush();
-		expect(document.body.textContent).toContain('review the removal again');
+		expect(document.body.textContent).toContain(
+			'open it again to check the list',
+		);
 		expect(
 			document.querySelector('.cfft-error')?.textContent,
 		).not.toContain('Retry saving');

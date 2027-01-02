@@ -44,8 +44,8 @@ For updates or manual installation, see the [user guide](docs/USER_GUIDE.md#inst
 | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | ![Explorer with colored folder and file icons, native names and child-folder overrides.](assets/images/sidebar_icon_color.png) | ![The same Explorer with colored names enabled; Project-Alpha is blue and Project-Beta is pink under purple Projects.](assets/images/sidebar_full_color.png) |
 
-**Color names is disabled by default.** Enable it in the plugin's Appearance
-section to use the presentation on the right. Tab names keep the theme's styling.
+**Names are not colored by default.** Turn on **Color folder and file names** in the
+plugin's Appearance section to use the presentation on the right. Tab names keep the theme's styling.
 
 ![Four file-backed tabs with cyan, blue, pink and yellow icons; the two README tabs have different folder colors.](assets/images/tabs_color.png)
 

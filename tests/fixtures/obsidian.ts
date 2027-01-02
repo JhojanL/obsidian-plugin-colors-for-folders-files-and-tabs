@@ -1,3 +1,5 @@
+import { Component } from './ui-controls';
+
 /** Minimal metadata-only runtime boundary; fixtures do not establish host compatibility. */
 export {
 	Component,
@@ -10,6 +12,34 @@ export {
 
 /** Mutable device flags; tests must restore any value they change. */
 export const Platform = { isPhone: false };
+
+/** Mutable host state read at plugin load; tests must restore any value they change. */
+export const host = { language: 'en' };
+
+/** Report the host's interface language code. */
+export function getLanguage(): string {
+	return host.language;
+}
+
+/** Record plugin registrations without running them; loadData reports a first installation. */
+export class Plugin extends Component {
+	/** app and manifest are the host objects passed to every plugin. */
+	constructor(
+		readonly app: unknown,
+		readonly manifest: unknown,
+	) {
+		super();
+	}
+	async loadData(): Promise<unknown> {
+		return null;
+	}
+	async saveData(): Promise<void> {}
+	/** command is returned unchanged, as the host does. */
+	addCommand<T>(command: T): T {
+		return command;
+	}
+	addSettingTab(): void {}
+}
 
 export class FileView {
 	file: { path: string } | null;

@@ -1,5 +1,6 @@
 import { Setting, type ButtonComponent } from 'obsidian';
 import { t } from '../i18n';
+import { shownColorName } from '../model/palette-names';
 import type { PaletteColor } from '../model/types';
 import type { ColorWorkflow } from '../settings/workflow';
 import { ActionFeedback } from './feedback';
@@ -20,7 +21,12 @@ export class RemoveColorModal extends ColorModal {
 		super.onOpen();
 		this.setTitle(t().removeColorTitle);
 		this.contentEl.createEl('p', {
-			text: t().removeQuestion(this.color.name),
+			text: t().removeQuestion(
+				shownColorName(
+					this.color,
+					this.workflow.store.settings.palette,
+				),
+			),
 		});
 		if (this.references.length) {
 			this.contentEl.createEl('p', {

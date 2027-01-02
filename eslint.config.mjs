@@ -11,7 +11,7 @@ export default defineConfig(
 		'main.js',
 		'.dev-build-*/**',
 	]),
-	...obsidianmd.configs.recommended,
+	...obsidianmd.configs.recommendedWithLocalesEn,
 	{
 		files: ['**/*.mjs'],
 		languageOptions: {
@@ -41,6 +41,16 @@ export default defineConfig(
 		rules: {
 			// jsdom supplies native DOM APIs without Obsidian's createEl/createDiv extensions.
 			'obsidianmd/prefer-create-el': 'off',
+		},
+	},
+	{
+		files: ['src/i18n/en.ts'],
+		rules: {
+			// A match skips the whole text, so match only the one that names the "Retry saving" button in its own case.
+			'obsidianmd/ui/sentence-case-locale-module': [
+				'warn',
+				{ ignoreRegex: ['^Your changes are kept for now\\. '] },
+			],
 		},
 	},
 	{

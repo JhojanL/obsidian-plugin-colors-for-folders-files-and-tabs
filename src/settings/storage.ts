@@ -17,12 +17,19 @@ interface PluginSettingsHost extends SettingsStorage {
 export function createSettingsStorage(
 	plugin: PluginSettingsHost,
 ): SettingsStorage {
-	/** Check data.json for settings; the adapter read leaves Obsidian's external-change marker untouched, unlike loadData. */
-	const isOnDisk = async (settings: ColorSettings): Promise<boolean> => {
+	/** Locate this plugin's data.json; an unknown folder must not turn into another vault path. */
+	const settingsPath = (): string => {
+		const directory = plugin.manifest.dir;
+		if (!directory) throw new Error(t().storageUnavailable);
+		return `${directory}/data.json`;
+	};
+	/** Check path for settings; the adapter read leaves Obsidian's external-change marker untouched, unlike loadData. */
+	const isOnDisk = async (
+		path: string,
+		settings: ColorSettings,
+	): Promise<boolean> => {
 		try {
-			const bytes = await plugin.app.vault.adapter.read(
-				`${plugin.manifest.dir}/data.json`,
-			);
+			const bytes = await plugin.app.vault.adapter.read(path);
 			return (
 				JSON.stringify(JSON.parse(bytes)) === JSON.stringify(settings)
 			);
@@ -36,14 +43,8 @@ export function createSettingsStorage(
 			const data: unknown = await plugin.loadData();
 			if (data === null || data === undefined) {
 				// Obsidian also returns null for malformed JSON and swallowed read errors.
-				const directory = plugin.manifest.dir;
-				if (!directory)
-					throw new Error(
-						'The color settings directory is unavailable.',
-					);
-				const entry = await plugin.app.vault.adapter.stat(
-					`${directory}/data.json`,
-				);
+				const entry =
+					await plugin.app.vault.adapter.stat(settingsPath());
 				if (entry !== null)
 					throw new Error(
 						'Existing color settings could not be loaded.',
@@ -52,9 +53,11 @@ export function createSettingsStorage(
 			return data;
 		},
 		saveData: async (settings) => {
+			const path = settingsPath();
 			await plugin.saveData(settings);
 			// Obsidian resolves saveData even when its disk write failed.
-			if (!(await isOnDisk(settings))) throw new Error(t().fileNotSaved);
+			if (!(await isOnDisk(path, settings)))
+				throw new Error(t().fileNotSaved);
 		},
 	};
 }

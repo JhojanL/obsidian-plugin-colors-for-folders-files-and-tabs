@@ -9,6 +9,7 @@ import {
 	type SettingDefinitionGroup,
 	type SettingGroup,
 } from 'obsidian';
+import { shownColorName } from '../model/palette-names';
 import type { ColoringOptions } from '../model/types';
 import { nativeToggleControl, syncNativeToggle } from '../adapters/toggle';
 import { t } from '../i18n';
@@ -170,7 +171,9 @@ export class ColorSettingsTab extends PluginSettingTab {
 						TFolder;
 					return {
 						path,
-						name: color?.name ?? t().unknownColor,
+						name: color
+							? shownColorName(color, store.settings.palette)
+							: t().unknownColor,
 						exists,
 					};
 				});

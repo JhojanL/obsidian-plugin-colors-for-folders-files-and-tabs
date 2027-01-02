@@ -73,9 +73,11 @@ describe('color inheritance', () => {
 		])
 			expect(resolve(settings, path)).toBeNull();
 		expect(resolve(settings, '', 'folder')).toBeNull();
-		expect(() => assignFolder(settings, '', 'blue')).toThrow('non-root');
+		expect(() => assignFolder(settings, '', 'blue')).toThrow(
+			'inside the vault',
+		);
 		expect(() => assignFolder(settings, 'A/B', 'missing')).toThrow(
-			'does not exist',
+			'no longer in the palette',
 		);
 	});
 
@@ -196,7 +198,9 @@ describe('vault-relative paths', () => {
 			AB: 'red',
 			B: 'red',
 		});
-		expect(() => moveFolder(settings, 'A', 'B')).toThrow('replace');
+		expect(() => moveFolder(settings, 'A', 'B')).toThrow(
+			'new location already has one',
+		);
 		expect(settings.assignments).toEqual({
 			A: 'red',
 			'A/Sub': 'red',

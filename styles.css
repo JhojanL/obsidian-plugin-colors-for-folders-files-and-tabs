@@ -274,6 +274,13 @@
 	overflow-wrap: anywhere;
 }
 
+/* Some themes' error color is too light for text; moving it toward normal text keeps it readable. */
+@supports (color: color-mix(in srgb, red, blue)) {
+	.cfft-error {
+		color: color-mix(in srgb, var(--text-error) 80%, var(--text-normal));
+	}
+}
+
 .cfft-error:empty {
 	display: none;
 }

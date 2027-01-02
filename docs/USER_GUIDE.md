@@ -48,7 +48,7 @@ selection. Palette edits made inside the dialog are saved separately.
 ![Folder context menu with Set folder color and Use inherited color actions.](../assets/images/folder_right_click.png)
 
 The command **Set folder color…** opens a searchable folder chooser. You can also
-use the button in **Settings → Colors for Folders Files and Tabs → Folder assignments**.
+use the button in **Settings → Colors for Folders Files and Tabs → Folder colors**.
 Assignments apply to non-root folders; files receive their containing folder's color.
 
 ### Inheritance and overrides
@@ -66,7 +66,7 @@ The menu action is disabled when the folder has no explicit assignment.
 
 Folder renames/moves update stored assignment paths. Deleting a folder removes
 assignments within that branch. The plugin observes those changes; it does not
-move or delete folders. A Settings entry marked **Folder missing** can have its
+move or delete folders. A Settings entry marked **Folder not found** can have its
 stale assignment cleared.
 
 ## Edit the palette
@@ -79,8 +79,8 @@ Open the **Palette** section or run **Manage palette** from the command palette.
   name you type is preserved. Review the values and choose **Apply** to save.
 - **Edit** changes a color while retaining its assignments. The native picker and
   valid hex input stay synchronized. Choose **Apply** to save or **Cancel** to discard.
-- **Delete** removes a palette entry. A referenced color requires confirmation;
-  removing it clears its explicit assignments, restoring inheritance or neutrality.
+- **Remove** takes a color out of the palette after you confirm. Folders that used it
+  take the color of the closest parent folder that has one, or have no color.
 
 Names must be nonempty and distinct. Duplicate names or resolved hex colors show
 guidance and prevent Apply. Built-in colors follow the theme until their hex value
@@ -97,18 +97,19 @@ a suggestion adjusts for contrast when shown.
 
 ## Appearance preferences
 
-| Preference      | Default | Effect                                                                    |
-| --------------- | ------- | ------------------------------------------------------------------------- |
-| Color icons     | On      | Colors folder and file icons in the Explorer.                             |
-| Color names     | Off     | Colors folder and file names in the Explorer.                             |
-| Color tab icons | On      | Colors icons in supported file-backed tabs. Phones do not show tab icons. |
+| Preference                  | Default | Effect                                                                   |
+| --------------------------- | ------- | ------------------------------------------------------------------------ |
+| Color folder and file icons | On      | Shows folder colors on icons in the file explorer.                       |
+| Color folder and file names | Off     | Shows folder colors on names in the file explorer.                       |
+| Color tab icons             | On      | Shows folder colors on file icons in tabs. Phones do not show tab icons. |
 
 Preferences are independent and preserve assignments. Tab names retain the
 theme's styling. Native focus, selection and names remain usable without color.
 
 ![Appearance section with all three coloring preferences enabled beneath folder overrides.](../assets/images/config_panel_2.png)
 
-This capture has **Color names** enabled; the default is off. All supplied images
+This capture has coloring of names turned on; the default is off. It and the
+Settings capture above show the earlier labels. All supplied images
 show the October 12, 2026 build in Obsidian 1.14.4, with dark appearance and
 synthetic ColorsTest content. The maintainer confirmed normal operation.
 See the [image notes](../assets/images/README.md).
@@ -119,8 +120,12 @@ The plugin is available in English and Spanish. It follows Obsidian's language,
 set in **Settings → General → Language**; other languages show English. Restart
 Obsidian after changing it.
 
-Names of built-in colors follow the language until you rename them. Names you
-choose and your assignments never change. This guide uses the English names.
+Built-in colors with their original English name are shown in Obsidian's language.
+The plugin always saves that English name, so changing the language does not change
+your settings. Names you choose stay as you typed them, with one exception: giving a
+built-in color its original English name makes it follow the language again. Another
+color cannot use that English name while the built-in color keeps it. This guide uses
+the English names.
 
 ## Commands and keyboard use
 
@@ -137,7 +142,9 @@ disable Scan Mode using **Caps Lock + Space** before toggling switches. See
 Edits save automatically when applied. Controls involved in a save pause while it
 is pending. A failed save keeps the edit visible for the current session and offers
 **Retry saving** in Settings. Resolve the storage problem and retry before reloading
-or closing Obsidian. Validation errors instead require correcting the input.
+or closing Obsidian. If another device or program changes the settings file first, the
+plugin keeps those settings and tells you that the unsaved edit was not kept.
+Validation errors instead require correcting the input.
 
 Damaged, unreadable or newer-format settings disable editing and preserve the
 saved file. A first installation with no settings file remains writable; loading
