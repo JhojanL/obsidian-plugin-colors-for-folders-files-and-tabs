@@ -46,10 +46,10 @@ export default defineConfig(
 	{
 		files: ['src/i18n/en.ts'],
 		rules: {
-			// Obsidian's style guide keeps a control's own case when a sentence names it.
+			// A match skips the whole text, so match only the one that names the "Retry saving" button in its own case.
 			'obsidianmd/ui/sentence-case-locale-module': [
 				'warn',
-				{ ignoreRegex: ['"Retry saving"'] },
+				{ ignoreRegex: ['^Your changes are kept for now\\. '] },
 			],
 		},
 	},

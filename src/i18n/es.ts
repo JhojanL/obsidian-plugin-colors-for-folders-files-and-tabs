@@ -39,7 +39,7 @@ export const es: Messages = {
 	colorName: 'Nombre del color',
 	colorPicker: 'Selector de color',
 	hexColor: 'Color hexadecimal',
-	hexHelp: 'Use # y seis dígitos hexadecimales.',
+	hexHelp: 'Escriba # seguido de seis dígitos hexadecimales.',
 	followsTheme:
 		'Este color cambia con el tema. Si edita su valor hexadecimal, quedará fijo.',
 	folderPreview: 'Vista previa de la carpeta',
@@ -50,7 +50,8 @@ export const es: Messages = {
 	suggestedColor: (name, hex) =>
 		`Color sugerido: ${name === null ? '' : `${name}, `}${hex}.`,
 	nameRequired: 'Escriba un nombre para el color.',
-	hexRequired: 'Escriba # y seis dígitos hexadecimales, por ejemplo #8b6cef.',
+	hexRequired:
+		'Escriba # seguido de seis dígitos hexadecimales, por ejemplo, #8b6cef.',
 	nameExists: (name) => `Ya existe un color llamado «${name}».`,
 	hexExists: (name) => `Este color ya está en la paleta como «${name}».`,
 
@@ -60,8 +61,8 @@ export const es: Messages = {
 	removeQuestion: (name) => `¿Quiere eliminar ${name} de la paleta?`,
 	removeEffect: (folders) =>
 		folders === 1
-			? 'Hay 1 carpeta con este color. Esa carpeta y su contenido usarán el color de la carpeta superior más cercana que tenga uno. Si no hay ninguna, quedarán sin color.'
-			: `Hay ${folders} carpetas con este color. Esas carpetas y su contenido usarán el color de la carpeta superior más cercana que tenga uno. Si no hay ninguna, quedarán sin color.`,
+			? 'Este color está asignado a 1 carpeta. Al eliminarlo, la carpeta usará el color de la carpeta superior más cercana que todavía tenga uno o quedará sin color. Las subcarpetas que tengan otro color propio lo conservarán.'
+			: `Este color está asignado a ${folders} carpetas. Al eliminarlo, usarán el color de la carpeta superior más cercana que todavía tenga uno o quedarán sin color. Las subcarpetas que tengan otro color propio lo conservarán.`,
 
 	// Settings
 	folderAssignments: 'Colores de carpetas',
@@ -74,43 +75,44 @@ export const es: Messages = {
 	changeFolderColor: (path) => `Cambiar el color de ${path}`,
 	inheritFolderColor: (path) => `Usar color heredado en ${path}`,
 	appearance: 'Apariencia',
-	colorIcons: 'Colorear íconos',
+	colorIcons: 'Colorear íconos de carpetas y archivos',
 	colorIconsHelp:
-		'Colorea los íconos de carpetas y archivos en el explorador de archivos.',
-	colorNames: 'Colorear nombres',
+		'Muestra los colores de las carpetas en los íconos del explorador de archivos.',
+	colorNames: 'Colorear nombres de carpetas y archivos',
 	colorNamesHelp:
-		'Colorea también los nombres de carpetas y archivos en el explorador de archivos.',
+		'Muestra los colores de las carpetas en los nombres del explorador de archivos.',
 	colorTabIcons: 'Colorear íconos de pestañas',
 	colorTabIconsHelp:
-		'Colorea los íconos de las pestañas que muestran un archivo.',
+		'Muestra los colores de las carpetas en los íconos de archivo de las pestañas.',
 	settingsUnavailable:
-		'No se pudieron cargar los ajustes de color guardados. Recupere los datos guardados o actualice el complemento antes de editar.',
+		'No se pudieron cargar los ajustes de color. Compruebe el acceso al archivo, restaure una copia de seguridad o actualice el complemento antes de editar.',
 	saveFailed: (error) =>
-		`Los cambios se ven, pero no se han guardado. ${error} Seleccione «Guardar de nuevo».`,
+		`Los cambios se ven, pero es posible que no se hayan guardado. ${error} Seleccione «Guardar de nuevo» antes de cerrar Obsidian.`,
 
 	// Notices and errors
 	newerSettings:
 		'Los ajustes de color se guardaron con una versión más reciente del complemento. Actualice el complemento antes de editar colores.',
 	unreadableSettings:
-		'No se pudieron cargar los ajustes de color. Los datos guardados no se modificaron; recupérelos antes de editar colores.',
+		'No se pudieron cargar los ajustes de color. El archivo de ajustes no se modificó. Compruebe el acceso al archivo o restaure una copia de seguridad.',
 	updateFailed: 'No se pudieron actualizar los colores.',
 	unsavedKept:
-		'Los cambios sin guardar se conservan. Inténtelo de nuevo o seleccione «Guardar de nuevo» en los ajustes.',
+		'Los cambios se conservan por ahora. Inténtelo de nuevo o seleccione «Guardar de nuevo» en los ajustes antes de cerrar Obsidian.',
 	folderUnavailable: 'Esta carpeta ya no está disponible. Elija otra.',
-	folderMoved: 'Esta carpeta se movió o se eliminó. Vuelva a elegirla.',
+	folderMoved:
+		'Esta carpeta se movió o se eliminó. Cierre esta ventana y elija una carpeta de nuevo.',
 	referencesChanged:
-		'Las carpetas que usan este color cambiaron. Cierre esta ventana y revise de nuevo antes de eliminarlo.',
-	recoverFirst: 'Recupere los ajustes de color guardados antes de editar.',
-	invalidChange: 'El cambio en los ajustes de color no es válido.',
+		'La lista de carpetas con este color cambió. Cierre esta ventana y vuelva a abrirla para revisar la lista.',
+	recoverFirst: 'Restaure los ajustes de color guardados antes de editar.',
+	invalidChange: 'Revise los ajustes de color e inténtelo de nuevo.',
 	storageUnavailable: 'El almacenamiento no está disponible.',
 	pluginUnloaded: 'El complemento de colores ya no está activo.',
 	changedExternally:
 		'Los ajustes de color cambiaron mientras editaba. Inténtelo de nuevo.',
-	fileNotSaved: 'No se pudo guardar el archivo de ajustes.',
+	fileNotSaved: 'No se pudo confirmar que el archivo de ajustes se guardara.',
 	colorMissing: 'El color elegido ya no está en la paleta.',
 	folderRequired: 'Elija una carpeta que esté dentro de la bóveda.',
 	moveConflict:
-		'Mover los colores de la carpeta reemplazaría un color que ya está asignado.',
+		'No se pudo mover el color de la carpeta porque la nueva ubicación ya tiene uno.',
 
 	// Names
 	paletteNames: {
@@ -128,7 +130,7 @@ export const es: Messages = {
 		Indigo: 'Índigo',
 		Sky: 'Celeste',
 		Emerald: 'Esmeralda',
-		Rose: 'Fresa',
+		Rose: 'Rosa intenso',
 		Coral: 'Coral',
 		Lime: 'Lima',
 		Brown: 'Marrón',

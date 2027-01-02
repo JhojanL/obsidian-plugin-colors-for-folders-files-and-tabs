@@ -1,4 +1,7 @@
-/** English interface text. Other languages implement this shape, so a missing text fails type checks. */
+/**
+ * English interface text. Other languages implement this shape, so a missing text fails type checks.
+ * In texts with values, path is a folder's full path in the vault and name is a color name as the user sees it.
+ */
 export const en = {
 	// Shared actions and names
 	cancel: 'Cancel',
@@ -38,7 +41,7 @@ export const en = {
 	colorName: 'Color name',
 	colorPicker: 'Color picker',
 	hexColor: 'Hex color',
-	hexHelp: 'Enter # and six hex digits.',
+	hexHelp: 'Enter # followed by six hex digits.',
 	followsTheme:
 		'This color follows your theme until you change its hex value.',
 	folderPreview: 'Folder preview',
@@ -46,11 +49,11 @@ export const en = {
 		'The preview adapts the color to the current appearance. Subfolders and files use slightly different shades.',
 	suggestColor: 'Suggest color',
 	noSuggestion: 'There are no more colors to suggest. Choose one yourself.',
-	/** name is null when a generated color keeps the name the user typed. */
+	/** name is null when a generated color keeps the name the user typed; hex includes its leading #. */
 	suggestedColor: (name: string | null, hex: string) =>
 		`Suggested ${name ?? 'color'}, ${hex}.`,
 	nameRequired: 'Enter a color name.',
-	hexRequired: 'Enter # and six hex digits, such as #8b6cef.',
+	hexRequired: 'Enter # followed by six hex digits, such as #8b6cef.',
 	nameExists: (name: string) => `A color named "${name}" already exists.`,
 	hexExists: (name: string) => `This color already exists as "${name}".`,
 
@@ -58,10 +61,11 @@ export const en = {
 	removeColorTitle: 'Remove color?',
 	removeColor: 'Remove color',
 	removeQuestion: (name: string) => `Remove ${name} from the palette?`,
+	/** folders counts only folders with this color of their own, not those that inherit it. */
 	removeEffect: (folders: number) =>
 		folders === 1
-			? '1 folder uses this color. This folder and its contents will use the color of the closest parent folder that has one. If there is none, they will have no color.'
-			: `${folders} folders use this color. These folders and their contents will use the color of the closest parent folder that has one. If there is none, they will have no color.`,
+			? 'This color is set on 1 folder. Without it, the folder uses the color of the closest parent folder that still has one, or no color. Subfolders with a different color of their own keep it.'
+			: `This color is set on ${folders} folders. Without it, they use the color of the closest parent folder that still has one, or no color. Subfolders with a different color of their own keep it.`,
 
 	// Settings
 	folderAssignments: 'Folder colors',
@@ -79,37 +83,38 @@ export const en = {
 	colorNames: 'Color folder and file names',
 	colorNamesHelp: 'Show folder colors on names in the file explorer.',
 	colorTabIcons: 'Color tab icons',
-	colorTabIconsHelp:
-		'Show folder colors on the icons of tabs that show a file.',
+	colorTabIconsHelp: 'Show folder colors on file icons in tabs.',
 	settingsUnavailable:
-		'Saved color settings could not be loaded. Restore the saved data or update the plugin before editing.',
+		'Could not load your color settings. Check file access, restore a backup or update the plugin before editing.',
+	/** error is a complete sentence: one of the texts below or Obsidian's own message. */
 	saveFailed: (error: string) =>
-		`Your changes are shown but not saved. ${error} Select "Retry saving".`,
+		`Your changes are shown but may not be saved. ${error} Select "Retry saving" before closing Obsidian.`,
 
 	// Notices and errors
 	newerSettings:
 		'Color settings were saved by a newer plugin version. Update the plugin before editing colors.',
 	unreadableSettings:
-		'Color settings could not be loaded. Your saved data was not changed. Restore it before editing colors.',
+		'Could not load your color settings. The settings file was not changed. Check file access or restore a backup.',
 	updateFailed: 'Could not update colors.',
 	unsavedKept:
-		'Unsaved changes are kept. Try the action again, or select "Retry saving" in settings to save them.',
+		'Your changes are kept for now. Try again, or select "Retry saving" in settings before closing Obsidian.',
 	folderUnavailable:
 		'This folder is no longer available. Choose another folder.',
-	folderMoved: 'This folder was moved or deleted. Choose a folder again.',
+	folderMoved:
+		'This folder was moved or deleted. Close this dialog and choose a folder again.',
 	referencesChanged:
-		'The folders that use this color changed. Close this dialog and check the list again before removing the color.',
+		'The list of folders with this color changed. Close this dialog and open it again to check the list.',
 	recoverFirst: 'Restore your saved color settings before editing.',
-	invalidChange: 'This change to the color settings is not valid.',
+	invalidChange: 'Check your color settings and try again.',
 	storageUnavailable: 'Storage is not available.',
 	pluginUnloaded: 'The plugin is no longer active.',
 	changedExternally:
 		'Color settings changed while you were editing. Try again.',
-	fileNotSaved: 'The settings file could not be saved.',
+	fileNotSaved: 'Could not confirm that the settings file was saved.',
 	colorMissing: 'The selected color is no longer in the palette.',
 	folderRequired: 'Choose a folder inside the vault.',
 	moveConflict:
-		'Moving the colors of this folder would replace a color that is already assigned.',
+		"Could not move the folder's color because the new location already has one.",
 
 	// Names: paletteNames is keyed by stable palette ID, suggestedNames by English name.
 	paletteNames: {

@@ -253,7 +253,8 @@ describe('custom color input', () => {
 			expect(readColorDraft('custom-1', 'Valid name', hex)).toEqual({
 				color: null,
 				nameError: '',
-				hexError: 'Enter # and six hex digits, such as #8b6cef.',
+				hexError:
+					'Enter # followed by six hex digits, such as #8b6cef.',
 			});
 		},
 	);
@@ -284,7 +285,7 @@ describe('custom color input', () => {
 			'true',
 		);
 		expect(document.body.textContent).toContain(
-			'Enter # and six hex digits, such as',
+			'Enter # followed by six hex digits, such as',
 		);
 		button('Cancel').click();
 		expect(store.settings.palette).toEqual(defaultSettings().palette);
@@ -454,7 +455,9 @@ describe('custom color input', () => {
 		storage.saveData.mockRejectedValueOnce(new Error('Disk unavailable'));
 		button('Apply').click();
 		await store.flush();
-		expect(document.body.textContent).toContain('Unsaved changes are kept');
+		expect(document.body.textContent).toContain(
+			'Your changes are kept for now',
+		);
 		expect(document.querySelector('.cfft-modal')).not.toBeNull();
 		const id = store.settings.palette.find(
 			(color) => color.name === 'My custom',
@@ -529,7 +532,7 @@ describe('folder assignment and palette management', () => {
 		await store.flush();
 		await Promise.resolve();
 		expect(document.querySelector('.cfft-error')?.textContent).toContain(
-			'Choose a folder again.',
+			'choose a folder again.',
 		);
 		expect(
 			document.querySelector('.cfft-error')?.textContent,
@@ -666,10 +669,10 @@ describe('folder assignment and palette management', () => {
 		);
 		workflow.removeColor('blue');
 		expect(document.body.textContent).toContain(
-			'1 folder uses this color.',
+			'This color is set on 1 folder.',
 		);
 		expect(document.body.textContent).toContain(
-			'closest parent folder that has one',
+			'closest parent folder that still has one',
 		);
 		button('Cancel').click();
 		expect(storage.saveData).not.toHaveBeenCalled();
@@ -692,7 +695,9 @@ describe('folder assignment and palette management', () => {
 		storage.data = assignFolder(store.settings, 'Archive', 'blue');
 		button('Remove color').click();
 		await store.flush();
-		expect(document.body.textContent).toContain('check the list again');
+		expect(document.body.textContent).toContain(
+			'open it again to check the list',
+		);
 		expect(
 			document.querySelector('.cfft-error')?.textContent,
 		).not.toContain('Retry saving');

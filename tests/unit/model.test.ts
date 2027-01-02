@@ -198,7 +198,9 @@ describe('vault-relative paths', () => {
 			AB: 'red',
 			B: 'red',
 		});
-		expect(() => moveFolder(settings, 'A', 'B')).toThrow('replace');
+		expect(() => moveFolder(settings, 'A', 'B')).toThrow(
+			'new location already has one',
+		);
 		expect(settings.assignments).toEqual({
 			A: 'red',
 			'A/Sub': 'red',

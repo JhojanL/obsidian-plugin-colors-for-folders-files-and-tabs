@@ -237,7 +237,7 @@ describe('native settings protection', () => {
 			const saved = store.settings.assignments;
 			writeDisk.mockRejectedValueOnce(new Error('EPERM'));
 			await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-				'could not be saved',
+				'Could not confirm',
 			);
 			await expect(plugin.saveData.mock.results[0]?.value).resolves.toBe(
 				undefined,
@@ -263,7 +263,7 @@ describe('native settings protection', () => {
 		await store.reload();
 		read.mockRejectedValueOnce(new Error('EBUSY'));
 		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-			'could not be saved',
+			'Could not confirm',
 		);
 		expect(store.hasUnsavedChanges).toBe(true);
 		await store.retrySave();
@@ -282,7 +282,7 @@ describe('native settings protection', () => {
 			file.bytes = external;
 		});
 		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-			'could not be saved',
+			'Could not confirm',
 		);
 		await store.retrySave();
 		expect(store.settings.assignments).toEqual({ External: 'blue' });
@@ -437,7 +437,7 @@ describe('settings persistence', () => {
 				...settings,
 				assignments: { A: 'missing' },
 			})),
-		).rejects.toThrow('is not valid');
+		).rejects.toThrow('Check your color settings');
 		expect(store.resolve(target)).toBe(before);
 		expect(storage.saveData).not.toHaveBeenCalled();
 	});

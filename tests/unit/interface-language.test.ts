@@ -137,10 +137,10 @@ describe('interface language', () => {
 	});
 
 	it('counts folders naturally in the removal warning', () => {
-		expect(es.removeEffect(1)).toMatch(/^Hay 1 carpeta con/);
-		expect(es.removeEffect(3)).toMatch(/^Hay 3 carpetas con/);
-		expect(en.removeEffect(1)).toContain('1 folder uses this color.');
-		expect(en.removeEffect(3)).toContain('3 folders use this color.');
+		expect(es.removeEffect(1)).toMatch(/asignado a 1 carpeta\./);
+		expect(es.removeEffect(3)).toMatch(/asignado a 3 carpetas\./);
+		expect(en.removeEffect(1)).toContain('This color is set on 1 folder.');
+		expect(en.removeEffect(3)).toContain('This color is set on 3 folders.');
 	});
 
 	it('announces a suggested color with or without a name', () => {
@@ -203,7 +203,7 @@ describe('Spanish controls', () => {
 		const shown = readableTexts(document).filter((text) => text.trim());
 		expect(shown).toEqual(
 			expect.arrayContaining([
-				'Colorear íconos',
+				'Colorear íconos de carpetas y archivos',
 				'Cambiar el color de Projects',
 				'Azul · Carpeta no encontrada',
 				'Elija una carpeta…',
@@ -301,7 +301,7 @@ describe('Spanish controls', () => {
 		Notice.messages.length = 0;
 		await workflow.clearFromMenu('Projects');
 		expect(Notice.messages).toEqual([
-			'No se pudieron actualizar los colores. ENOSPC Los cambios sin guardar se conservan. Inténtelo de nuevo o seleccione «Guardar de nuevo» en los ajustes.',
+			'No se pudieron actualizar los colores. ENOSPC Los cambios se conservan por ahora. Inténtelo de nuevo o seleccione «Guardar de nuevo» en los ajustes antes de cerrar Obsidian.',
 		]);
 	});
 });

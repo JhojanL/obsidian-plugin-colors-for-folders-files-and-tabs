@@ -626,7 +626,7 @@ describe('native settings state and recovery', () => {
 		expect(store.settings.coloring.icons).toBe(false);
 		expect(store.hasUnsavedChanges).toBe(true);
 		expect(tab.containerEl.textContent).toContain(
-			'Your changes are shown but not saved',
+			'Your changes are shown but may not be saved',
 		);
 		expect(retry.hidden).toBe(false);
 		retry.click();
@@ -642,7 +642,9 @@ describe('native settings state and recovery', () => {
 			schemaVersion: 999,
 			untouched: true,
 		});
-		expect(tab.containerEl.textContent).toContain('Restore the saved data');
+		expect(tab.containerEl.textContent).toContain(
+			'Check file access, restore a backup',
+		);
 		const controls = Array.from(
 			tab.containerEl.querySelectorAll<
 				HTMLInputElement | HTMLButtonElement
@@ -760,7 +762,7 @@ describe('palette row actions', () => {
 		remove.focus();
 		remove.click();
 		expect(document.querySelector('.cfft-modal')?.textContent).toContain(
-			'1 folder uses this color.',
+			'This color is set on 1 folder.',
 		);
 		button(document, 'Cancel').click();
 		await Promise.resolve();
@@ -804,7 +806,7 @@ describe('shared palette selection', () => {
 		expect(warning.classList.contains('cfft-visually-hidden')).toBe(false);
 		const error = requireElement(modal, '.cfft-error');
 		expect(error.textContent).toContain('Disk unavailable.');
-		expect(error.textContent).toContain('Try the action again');
+		expect(error.textContent).toContain('Try again');
 		expect(error.getAttribute('role')).toBe('alert');
 		expect(error.classList.contains('cfft-visually-hidden')).toBe(false);
 		expect(modal.isConnected).toBe(true);
