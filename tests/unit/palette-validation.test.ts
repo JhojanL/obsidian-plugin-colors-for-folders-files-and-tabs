@@ -129,7 +129,8 @@ describe('palette-wide draft validation', () => {
 			{
 				color: null,
 				nameError: 'A color named "Sky Blue" already exists.',
-				hexError: 'Enter six hex digits, such as #8b6cef.',
+				hexError:
+					'Enter # followed by six hex digits, such as #8b6cef.',
 			},
 		);
 	});

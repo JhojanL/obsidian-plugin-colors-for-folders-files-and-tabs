@@ -75,7 +75,7 @@ describe('public vault metadata event tracking', () => {
 		host.emit('rename', new TFolder('B'), 'A');
 		await store.reload();
 		expect(Notice.messages).toHaveLength(1);
-		expect(Notice.messages[0]).toContain('retry the edit');
+		expect(Notice.messages[0]).toContain('changed while you were editing');
 		expect(Notice.messages[0]).not.toContain('Retry saving');
 		expect(store.settings.assignments).toEqual({ A: 'red' });
 		expect(storage.data).toBe(original);

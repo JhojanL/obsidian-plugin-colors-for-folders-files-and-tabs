@@ -45,6 +45,9 @@ Do not translate command, palette or focus IDs.
 
 Follow Obsidian's [interface text guidelines](https://docs.obsidian.md/plugins/releasing/guidelines)
 and [style guide](https://obsidian.md/help/style-guide), including sentence case.
+Lint checks the case of fixed texts in `en.ts`, but not of texts that contain values.
+The community directory's scanner skips `i18n` folders, so this local check is the only
+automated one for these files.
 
 ## Dependency updates
 

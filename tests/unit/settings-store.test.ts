@@ -95,7 +95,7 @@ describe('native settings protection', () => {
 		expect(store.status).toBe('load-error');
 		expect(store.writable).toBe(false);
 		await expect(store.setColoring('text', true)).rejects.toThrow(
-			'recovered',
+			'Restore your saved',
 		);
 		expect(file.bytes).toBe('{broken');
 		expect(plugin.saveData).not.toHaveBeenCalled();
@@ -108,7 +108,7 @@ describe('native settings protection', () => {
 			await store.reload();
 			expect(store.writable).toBe(false);
 			await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-				'recovered',
+				'Restore your saved',
 			);
 			expect(file.bytes).toBe(bytes);
 			expect(plugin.saveData).not.toHaveBeenCalled();
@@ -126,7 +126,7 @@ describe('native settings protection', () => {
 		await store.reload();
 		expect(store.status).toBe('load-error');
 		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-			'recovered',
+			'Restore your saved',
 		);
 		expect(file.bytes).toBe(bytes);
 		expect(plugin.saveData).not.toHaveBeenCalled();
@@ -138,7 +138,7 @@ describe('native settings protection', () => {
 		await store.reload();
 		expect(store.status).toBe('load-error');
 		await expect(store.setColoring('icons', false)).rejects.toThrow(
-			'recovered',
+			'Restore your saved',
 		);
 		expect(file.bytes).toBeNull();
 		expect(plugin.saveData).not.toHaveBeenCalled();
@@ -150,7 +150,7 @@ describe('native settings protection', () => {
 		await store.reload();
 		expect(store.status).toBe('load-error');
 		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-			'recovered',
+			'Restore your saved',
 		);
 		expect(stat).not.toHaveBeenCalled();
 		expect(plugin.saveData).not.toHaveBeenCalled();
@@ -169,7 +169,7 @@ describe('native settings protection', () => {
 			await store.reload();
 			expect(store.status).toBe(status);
 			await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-				'recovered',
+				'Restore your saved',
 			);
 			expect(file.bytes).toBe(bytes);
 			expect(plugin.saveData).not.toHaveBeenCalled();
@@ -184,7 +184,7 @@ describe('native settings protection', () => {
 		expect(store.writable).toBe(true);
 		file.bytes = '{broken';
 		await expect(store.setColoring('text', true)).rejects.toThrow(
-			'recovered',
+			'Restore your saved',
 		);
 		expect(store.status).toBe('load-error');
 		expect(store.writable).toBe(false);
@@ -242,7 +242,7 @@ describe('native settings protection', () => {
 			const saved = store.settings.assignments;
 			writeDisk.mockRejectedValueOnce(new Error('EPERM'));
 			await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-				'could not be saved',
+				'Could not confirm',
 			);
 			await expect(plugin.saveData.mock.results[0]?.value).resolves.toBe(
 				undefined,
@@ -268,7 +268,7 @@ describe('native settings protection', () => {
 		await store.reload();
 		read.mockRejectedValueOnce(new Error('EBUSY'));
 		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-			'could not be saved',
+			'Could not confirm',
 		);
 		expect(store.hasUnsavedChanges).toBe(true);
 		await store.retrySave();
@@ -287,7 +287,7 @@ describe('native settings protection', () => {
 			file.bytes = external;
 		});
 		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-			'could not be saved',
+			'Could not confirm',
 		);
 		await store.retrySave();
 		expect(store.settings.assignments).toEqual({ External: 'blue' });
@@ -344,7 +344,7 @@ describe('native settings protection', () => {
 		await store.reload();
 		delete plugin.manifest.dir;
 		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-			'Storage unavailable.',
+			'Storage is not available.',
 		);
 		expect(store.hasUnsavedChanges).toBe(true);
 		expect(plugin.saveData).not.toHaveBeenCalled();
@@ -446,7 +446,7 @@ describe('settings persistence', () => {
 			await store.reload();
 			expect(store.status).toBe(status);
 			await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-				'recovered',
+				'Restore your saved',
 			);
 			expect(storage.data).toBe(data);
 			expect(storage.saveData).not.toHaveBeenCalled();
@@ -464,7 +464,7 @@ describe('settings persistence', () => {
 		).toBe('red');
 		storage.data = { schemaVersion: 3, untouched: true };
 		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-			'recovered',
+			'Restore your saved',
 		);
 		expect(store.status).toBe('future');
 		expect(store.resolve({ path: 'A/Note.md', kind: 'file' })).toBeNull();
@@ -478,7 +478,7 @@ describe('settings persistence', () => {
 		await store.reload();
 		expect(store.status).toBe('load-error');
 		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
-			'recovered',
+			'Restore your saved',
 		);
 		await store.reload();
 		await store.setAssignment('A', 'red');
@@ -498,7 +498,7 @@ describe('settings persistence', () => {
 				...settings,
 				assignments: { A: 'missing' },
 			})),
-		).rejects.toThrow('invalid');
+		).rejects.toThrow('Check your color settings');
 		expect(store.resolve(target)).toBe(before);
 		expect(storage.saveData).not.toHaveBeenCalled();
 	});
@@ -587,7 +587,9 @@ describe('external settings and cache invalidation', () => {
 		});
 		const first = store.setAssignment('A', 'red');
 		const second = store.setAssignment('B', 'blue');
-		const rejection = expect(second).rejects.toThrow('externally');
+		const rejection = expect(second).rejects.toThrow(
+			'while you were editing',
+		);
 		await started.promise;
 		const reload = store.reload();
 		finish.resolve();
@@ -608,7 +610,9 @@ describe('external settings and cache invalidation', () => {
 			return finish.promise;
 		});
 		const edit = store.setAssignment('A', 'red');
-		const rejection = expect(edit).rejects.toThrow('externally');
+		const rejection = expect(edit).rejects.toThrow(
+			'while you were editing',
+		);
 		await started.promise;
 		storage.data = { schemaVersion: 9, untouched: true };
 		const reload = store.reload();
@@ -625,7 +629,7 @@ describe('external settings and cache invalidation', () => {
 		const listener = vi.fn();
 		store.subscribe(listener);
 		const pending = store.setAssignment('A', 'red');
-		const rejection = expect(pending).rejects.toThrow('unloaded');
+		const rejection = expect(pending).rejects.toThrow('no longer active');
 		store.dispose();
 		await rejection;
 		await store.reload();

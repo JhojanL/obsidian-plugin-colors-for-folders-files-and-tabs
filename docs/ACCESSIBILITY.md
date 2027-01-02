@@ -40,8 +40,8 @@ Default light theme's error color alone measures 4.20:1. Native buttons keep the
 theme's colors, which can be lower.
 
 Plugin-scoped layout rules center inserted Explorer glyphs while preserving
-indentation, row height, disclosure controls and long-label behavior. **Color names**
-is disabled by default. Focus, selected state and folder/file names remain native cues.
+indentation, row height, disclosure controls and long-label behavior. Coloring of names
+is off by default. Focus, selected state and folder/file names remain native cues.
 
 ## Recorded Windows scope
 

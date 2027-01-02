@@ -98,8 +98,8 @@ describe('native settings state and recovery', () => {
 		expect(storage.loadData).toHaveBeenCalledTimes(2);
 		expect(storage.saveData).not.toHaveBeenCalled();
 		for (const [name, checked] of [
-			['Color icons', false],
-			['Color names', true],
+			['Color folder and file icons', false],
+			['Color folder and file names', true],
 			['Color tab icons', false],
 		] as const) {
 			const input = requireElement<HTMLInputElement>(
@@ -110,23 +110,24 @@ describe('native settings state and recovery', () => {
 			expect(input.disabled).toBe(false);
 		}
 	});
-	it.each(['Color icons', 'Color names', 'Color tab icons'])(
-		'places %s keyboard focus on the native checkbox',
-		async (name) => {
-			const { tab } = await page();
-			const input = requireElement<HTMLInputElement>(
-				tab.containerEl,
-				`input[aria-label="${name}"]`,
-			);
-			expect(input.tabIndex).toBe(0);
-			expect(input.parentElement?.tabIndex).toBe(-1);
-			input.focus();
-			expect(document.activeElement).toBe(input);
-		},
-	);
 	it.each([
-		['Color icons', 'icons', false],
-		['Color names', 'text', true],
+		'Color folder and file icons',
+		'Color folder and file names',
+		'Color tab icons',
+	])('places %s keyboard focus on the native checkbox', async (name) => {
+		const { tab } = await page();
+		const input = requireElement<HTMLInputElement>(
+			tab.containerEl,
+			`input[aria-label="${name}"]`,
+		);
+		expect(input.tabIndex).toBe(0);
+		expect(input.parentElement?.tabIndex).toBe(-1);
+		input.focus();
+		expect(document.activeElement).toBe(input);
+	});
+	it.each([
+		['Color folder and file icons', 'icons', false],
+		['Color folder and file names', 'text', true],
 		['Color tab icons', 'tabs', false],
 	] as const)(
 		'saves %s without replacing settings rows, showing progress, or moving focus',
@@ -427,11 +428,11 @@ describe('native settings state and recovery', () => {
 			const { tab, store, storage } = await page();
 			const icons = requireElement<HTMLInputElement>(
 				tab.containerEl,
-				'input[aria-label="Color icons"]',
+				'input[aria-label="Color folder and file icons"]',
 			);
 			const names = requireElement<HTMLInputElement>(
 				tab.containerEl,
-				'input[aria-label="Color names"]',
+				'input[aria-label="Color folder and file names"]',
 			);
 			const tabs = requireElement<HTMLInputElement>(
 				tab.containerEl,
@@ -536,7 +537,9 @@ describe('native settings state and recovery', () => {
 			'input[data-cfft-focus="coloring-text"]',
 		);
 		expect(input.checked).toBe(false);
-		expect(input.getAttribute('aria-label')).toBe('Color names');
+		expect(input.getAttribute('aria-label')).toBe(
+			'Color folder and file names',
+		);
 		await store.setColoring('text', true);
 		expect(input.checked).toBe(true);
 		const target = requireElement(
@@ -574,7 +577,7 @@ describe('native settings state and recovery', () => {
 		store.invalidate();
 		expect(
 			assignments.querySelector('.setting-item-description')?.textContent,
-		).toBe('Plum · Folder missing');
+		).toBe('Plum · Folder not found');
 		expect(
 			requireElement<HTMLButtonElement>(
 				assignments,
@@ -588,13 +591,13 @@ describe('native settings state and recovery', () => {
 			).disabled,
 		).toBe(false);
 		await store.setAssignment('Projects', null);
-		expect(assignments.textContent).toBe('No explicit assignments.');
+		expect(assignments.textContent).toBe('No folder has its own color.');
 	});
 	it('exposes searchable names without auto-saving, and retries a failed appearance edit from the page', async () => {
 		const { tab, store, storage, definitions } = await page();
 		expect(definitions.map((definition) => definition.heading)).toEqual([
 			'Palette',
-			'Folder assignments',
+			'Folder colors',
 			'Appearance',
 		]);
 		expect(
@@ -604,8 +607,8 @@ describe('native settings state and recovery', () => {
 		).toEqual([
 			'Palette',
 			'Set folder color',
-			'Color icons',
-			'Color names',
+			'Color folder and file icons',
+			'Color folder and file names',
 			'Color tab icons',
 		]);
 		expect(storage.saveData).not.toHaveBeenCalled();
@@ -617,13 +620,13 @@ describe('native settings state and recovery', () => {
 		storage.saveData.mockRejectedValueOnce(new Error('Disk unavailable'));
 		requireElement<HTMLInputElement>(
 			tab.containerEl,
-			'input[aria-label="Color icons"]',
+			'input[aria-label="Color folder and file icons"]',
 		).click();
 		await store.flush();
 		expect(store.settings.coloring.icons).toBe(false);
 		expect(store.hasUnsavedChanges).toBe(true);
 		expect(tab.containerEl.textContent).toContain(
-			'Changes are visible but not saved',
+			'Your changes are shown but may not be saved',
 		);
 		expect(retry.hidden).toBe(false);
 		retry.click();
@@ -639,7 +642,9 @@ describe('native settings state and recovery', () => {
 			schemaVersion: 999,
 			untouched: true,
 		});
-		expect(tab.containerEl.textContent).toContain('Recover the saved data');
+		expect(tab.containerEl.textContent).toContain(
+			'Check file access, restore a backup',
+		);
 		const controls = Array.from(
 			tab.containerEl.querySelectorAll<
 				HTMLInputElement | HTMLButtonElement
@@ -650,9 +655,9 @@ describe('native settings state and recovery', () => {
 			'[data-cfft-focus="retry-saving"]',
 			'[data-cfft-focus="choose-folder"]',
 			'[aria-label="Edit Red"]',
-			'[aria-label="Delete Red"]',
-			'input[aria-label="Color icons"]',
-			'input[aria-label="Color names"]',
+			'[aria-label="Remove Red"]',
+			'input[aria-label="Color folder and file icons"]',
+			'input[aria-label="Color folder and file names"]',
 			'input[aria-label="Color tab icons"]',
 		])
 			expect(
@@ -738,7 +743,7 @@ describe('palette row actions', () => {
 		);
 		expect(
 			tab.containerEl.querySelector(
-				'[aria-label="Delete Renamed orange"]',
+				'[aria-label="Remove Renamed orange"]',
 			),
 		).not.toBeNull();
 	});
@@ -752,12 +757,12 @@ describe('palette row actions', () => {
 		).click();
 		const remove = requireElement<HTMLButtonElement>(
 			tab.containerEl,
-			'[aria-label="Delete Red"]',
+			'[aria-label="Remove Red"]',
 		);
 		remove.focus();
 		remove.click();
 		expect(document.querySelector('.cfft-modal')?.textContent).toContain(
-			'1 explicit folder assignment',
+			'This color is set on 1 folder.',
 		);
 		button(document, 'Cancel').click();
 		await Promise.resolve();
@@ -812,7 +817,7 @@ describe('color removal recovery', () => {
 		await Promise.resolve();
 		expect(
 			requireElement(document, '.cfft-modal .cfft-error').textContent,
-		).toContain('Folder references changed.');
+		).toContain('The list of folders with this color changed.');
 		expect(storage.saves).toEqual([]);
 	});
 });
@@ -834,12 +839,12 @@ describe('shared palette selection', () => {
 			modal,
 			'.cfft-unsaved-status',
 		);
-		expect(warning.textContent).toBe('Changes are not saved yet.');
+		expect(warning.textContent).toBe('Your changes may not be saved yet.');
 		expect(warning.hidden).toBe(false);
 		expect(warning.classList.contains('cfft-visually-hidden')).toBe(false);
 		const error = requireElement(modal, '.cfft-error');
 		expect(error.textContent).toContain('Disk unavailable.');
-		expect(error.textContent).toContain('Try the action again');
+		expect(error.textContent).toContain('Try again');
 		expect(error.getAttribute('role')).toBe('alert');
 		expect(error.classList.contains('cfft-visually-hidden')).toBe(false);
 		expect(modal.isConnected).toBe(true);
@@ -859,7 +864,7 @@ describe('shared palette selection', () => {
 			surface: 'explicit assignment',
 			path: 'Projects',
 			initial: 'Purple',
-			summary: 'Assigned Purple.',
+			summary: 'This folder has its own color: Purple.',
 		},
 		{
 			surface: 'inherited assignment',
@@ -871,7 +876,7 @@ describe('shared palette selection', () => {
 			surface: 'neutral assignment',
 			path: 'Archive',
 			initial: null,
-			summary: 'No colored ancestor. This folder is neutral.',
+			summary: 'This folder has no color and does not inherit one.',
 		},
 	])(
 		'keeps $surface selection semantic and announcements visually hidden',
