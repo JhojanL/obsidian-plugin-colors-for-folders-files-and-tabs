@@ -19,17 +19,17 @@ export const en = {
 
 	// Assignment dialog
 	folderLabel: (path: string) => `Folder: ${path}`,
-	assignedColor: (name: string) => `Assigned ${name}.`,
+	assignedColor: (name: string) => `This folder has its own color: ${name}.`,
 	inheritedColor: (name: string, path: string) =>
 		`Inherits ${name} from ${path}.`,
-	noInheritedColor: 'No colored ancestor. This folder is neutral.',
+	noInheritedColor: 'This folder has no color and does not inherit one.',
 	notSavedYet: 'Changes are not saved yet.',
 
 	// Palette controls
 	paletteColors: 'Palette colors',
 	editNamedColor: (name: string) => `Edit ${name}`,
-	deleteNamedColor: (name: string) => `Delete ${name}`,
-	emptyPalette: 'No colors yet. Select Add color to begin.',
+	deleteNamedColor: (name: string) => `Remove ${name}`,
+	emptyPalette: 'No colors yet. Add a color to begin.',
 	selectedColor: (name: string) => `${name} selected.`,
 	selectColor: 'Select a color.',
 
@@ -38,19 +38,19 @@ export const en = {
 	colorName: 'Color name',
 	colorPicker: 'Color picker',
 	hexColor: 'Hex color',
-	hexHelp: 'Use # followed by six hex digits.',
+	hexHelp: 'Enter # and six hex digits.',
 	followsTheme:
 		'This color follows your theme until you change its hex value.',
 	folderPreview: 'Folder preview',
 	previewHelp:
-		'Preview adjusts the color for this appearance. Descendants use subtle variations.',
+		'The preview adapts the color to the current appearance. Subfolders and files use slightly different shades.',
 	suggestColor: 'Suggest color',
-	noSuggestion: 'No unused suggestion found. Choose a color manually.',
+	noSuggestion: 'There are no more colors to suggest. Choose one yourself.',
 	/** name is null when a generated color keeps the name the user typed. */
 	suggestedColor: (name: string | null, hex: string) =>
 		`Suggested ${name ?? 'color'}, ${hex}.`,
 	nameRequired: 'Enter a color name.',
-	hexRequired: 'Enter six hex digits, such as #8b6cef.',
+	hexRequired: 'Enter # and six hex digits, such as #8b6cef.',
 	nameExists: (name: string) => `A color named "${name}" already exists.`,
 	hexExists: (name: string) => `This color already exists as "${name}".`,
 
@@ -59,53 +59,57 @@ export const en = {
 	removeColor: 'Remove color',
 	removeQuestion: (name: string) => `Remove ${name} from the palette?`,
 	removeEffect: (folders: number) =>
-		`This clears ${folders} explicit folder assignment${folders === 1 ? '' : 's'}. Affected folders and their descendants inherit their nearest remaining colored ancestor, or become neutral.`,
+		folders === 1
+			? '1 folder uses this color. This folder and its contents will use the color of the closest parent folder that has one. If there is none, they will have no color.'
+			: `${folders} folders use this color. These folders and their contents will use the color of the closest parent folder that has one. If there is none, they will have no color.`,
 
 	// Settings
-	folderAssignments: 'Folder assignments',
+	folderAssignments: 'Folder colors',
 	inheritanceHelp:
-		'Folders without an assignment inherit their nearest colored ancestor.',
-	noAssignments: 'No explicit assignments.',
+		'A folder without its own color uses the color of the closest parent folder that has one.',
+	noAssignments: 'No folder has its own color.',
 	unknownColor: 'Unknown color',
-	folderMissing: 'Folder missing',
+	folderMissing: 'Folder not found',
 	change: 'Change',
 	changeFolderColor: (path: string) => `Change color for ${path}`,
 	inheritFolderColor: (path: string) => `Use inherited color for ${path}`,
 	appearance: 'Appearance',
-	colorIcons: 'Color icons',
-	colorIconsHelp: 'Color folder and file icons in the Explorer.',
-	colorNames: 'Color names',
-	colorNamesHelp: 'Also color folder and file names in the Explorer.',
+	colorIcons: 'Color folder and file icons',
+	colorIconsHelp: 'Show folder colors on icons in the file explorer.',
+	colorNames: 'Color folder and file names',
+	colorNamesHelp: 'Show folder colors on names in the file explorer.',
 	colorTabIcons: 'Color tab icons',
-	colorTabIconsHelp: 'Color file-type icons in file-backed tabs.',
+	colorTabIconsHelp:
+		'Show folder colors on the icons of tabs that show a file.',
 	settingsUnavailable:
-		'Saved color settings could not be loaded. Recover the saved data or update the plugin before editing.',
+		'Saved color settings could not be loaded. Restore the saved data or update the plugin before editing.',
 	saveFailed: (error: string) =>
-		`Changes are visible but not saved. ${error} Select Retry saving.`,
+		`Your changes are shown but not saved. ${error} Select "Retry saving".`,
 
 	// Notices and errors
 	newerSettings:
 		'Color settings were saved by a newer plugin version. Update the plugin before editing colors.',
 	unreadableSettings:
-		'Color settings could not be loaded. Saved data was kept; recover it before editing colors.',
+		'Color settings could not be loaded. Your saved data was not changed. Restore it before editing colors.',
 	updateFailed: 'Could not update colors.',
 	unsavedKept:
-		'Unsaved changes are kept. Try the action again, or select Retry saving in settings to save them.',
+		'Unsaved changes are kept. Try the action again, or select "Retry saving" in settings to save them.',
 	folderUnavailable:
 		'This folder is no longer available. Choose another folder.',
-	folderMoved: 'This folder moved or was deleted. Choose it again.',
+	folderMoved: 'This folder was moved or deleted. Choose a folder again.',
 	referencesChanged:
-		'Folder references changed. Close this dialog and review the removal again.',
-	recoverFirst: 'Saved color settings must be recovered before editing.',
-	invalidChange: 'The color settings change is invalid.',
-	storageUnavailable: 'Storage unavailable.',
-	pluginUnloaded: 'The color plugin has been unloaded.',
-	changedExternally: 'Color settings changed externally; retry the edit.',
+		'The folders that use this color changed. Close this dialog and check the list again before removing the color.',
+	recoverFirst: 'Restore your saved color settings before editing.',
+	invalidChange: 'This change to the color settings is not valid.',
+	storageUnavailable: 'Storage is not available.',
+	pluginUnloaded: 'The plugin is no longer active.',
+	changedExternally:
+		'Color settings changed while you were editing. Try again.',
 	fileNotSaved: 'The settings file could not be saved.',
-	colorMissing: 'The selected palette color does not exist.',
-	folderRequired: 'A non-root vault folder path is required.',
+	colorMissing: 'The selected color is no longer in the palette.',
+	folderRequired: 'Choose a folder inside the vault.',
 	moveConflict:
-		'Moving folder color assignments would replace an existing assignment.',
+		'Moving the colors of this folder would replace a color that is already assigned.',
 
 	// Names: paletteNames is keyed by stable palette ID, suggestedNames by English name.
 	paletteNames: {

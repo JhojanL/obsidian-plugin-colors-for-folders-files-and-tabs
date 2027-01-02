@@ -253,7 +253,7 @@ describe('custom color input', () => {
 			expect(readColorDraft('custom-1', 'Valid name', hex)).toEqual({
 				color: null,
 				nameError: '',
-				hexError: 'Enter six hex digits, such as #8b6cef.',
+				hexError: 'Enter # and six hex digits, such as #8b6cef.',
 			});
 		},
 	);
@@ -283,7 +283,9 @@ describe('custom color input', () => {
 		expect(input('Hex color', '#oops').getAttribute('aria-invalid')).toBe(
 			'true',
 		);
-		expect(document.body.textContent).toContain('Enter six hex digits');
+		expect(document.body.textContent).toContain(
+			'Enter # and six hex digits, such as',
+		);
 		button('Cancel').click();
 		expect(store.settings.palette).toEqual(defaultSettings().palette);
 		expect(storage.saveData).not.toHaveBeenCalled();
@@ -527,7 +529,7 @@ describe('folder assignment and palette management', () => {
 		await store.flush();
 		await Promise.resolve();
 		expect(document.querySelector('.cfft-error')?.textContent).toContain(
-			'Choose it again.',
+			'Choose a folder again.',
 		);
 		expect(
 			document.querySelector('.cfft-error')?.textContent,
@@ -561,7 +563,7 @@ describe('folder assignment and palette management', () => {
 		read.resolve(null);
 		await reload;
 		expect(document.querySelector('.cfft-error')?.textContent).toContain(
-			'retry the edit',
+			'changed while you were editing',
 		);
 		expect(
 			document.querySelector('.cfft-error')?.textContent,
@@ -664,10 +666,10 @@ describe('folder assignment and palette management', () => {
 		);
 		workflow.removeColor('blue');
 		expect(document.body.textContent).toContain(
-			'1 explicit folder assignment',
+			'1 folder uses this color.',
 		);
 		expect(document.body.textContent).toContain(
-			'nearest remaining colored ancestor',
+			'closest parent folder that has one',
 		);
 		button('Cancel').click();
 		expect(storage.saveData).not.toHaveBeenCalled();
@@ -690,7 +692,7 @@ describe('folder assignment and palette management', () => {
 		storage.data = assignFolder(store.settings, 'Archive', 'blue');
 		button('Remove color').click();
 		await store.flush();
-		expect(document.body.textContent).toContain('review the removal again');
+		expect(document.body.textContent).toContain('check the list again');
 		expect(
 			document.querySelector('.cfft-error')?.textContent,
 		).not.toContain('Retry saving');

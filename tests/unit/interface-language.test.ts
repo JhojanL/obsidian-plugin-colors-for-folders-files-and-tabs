@@ -139,8 +139,8 @@ describe('interface language', () => {
 	it('counts folders naturally in the removal warning', () => {
 		expect(es.removeEffect(1)).toMatch(/^Hay 1 carpeta con/);
 		expect(es.removeEffect(3)).toMatch(/^Hay 3 carpetas con/);
-		expect(en.removeEffect(1)).toContain('1 explicit folder assignment.');
-		expect(en.removeEffect(3)).toContain('3 explicit folder assignments.');
+		expect(en.removeEffect(1)).toContain('1 folder uses this color.');
+		expect(en.removeEffect(3)).toContain('3 folders use this color.');
 	});
 
 	it('announces a suggested color with or without a name', () => {

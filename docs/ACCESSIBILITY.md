@@ -37,8 +37,8 @@ invalidates its foreground, the affected document uses native foregrounds.
 This fallback preserves host styling; it does not certify the theme's contrast.
 
 Plugin-scoped layout rules center inserted Explorer glyphs while preserving
-indentation, row height, disclosure controls and long-label behavior. **Color names**
-is disabled by default. Focus, selected state and folder/file names remain native cues.
+indentation, row height, disclosure controls and long-label behavior. Coloring of names
+is off by default. Focus, selected state and folder/file names remain native cues.
 
 ## Recorded Windows scope
 
