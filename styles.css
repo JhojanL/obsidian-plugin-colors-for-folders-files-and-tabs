@@ -79,7 +79,8 @@
 	scroll-margin-block: 8px;
 }
 
-/* Long setting texts wrap instead of squeezing the switch past its row. */
+/* Long setting texts wrap instead of squeezing a switch or the folder button. */
+.cfft-assignment-content > .setting-item > .setting-item-control,
 .cfft-toggle-setting > .setting-item-control,
 .cfft-toggle-target {
 	flex-shrink: 0;
