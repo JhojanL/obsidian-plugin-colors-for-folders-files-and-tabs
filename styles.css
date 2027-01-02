@@ -202,11 +202,18 @@
 	background-color: transparent;
 }
 
-/* Adjacent edit/delete buttons need full touch targets. A media query also reaches the phone's separate Settings document. */
+/* Adjacent edit/delete buttons need full touch targets when touch is the main input. A media query also reaches the phone's separate Settings document. */
 @media (pointer: coarse) {
 	.cfft-controls .cfft-palette-action {
 		flex-basis: 48px;
 		min-height: 48px;
+	}
+
+	/* Larger buttons need a wider palette before two columns leave room for names. */
+	@container (max-width: 480px) {
+		.cfft-palette-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 }
 
