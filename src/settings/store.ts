@@ -46,8 +46,14 @@ export class SettingsStore {
 	private readonly listeners = new Set<() => void>();
 	private readonly cache = new Map<string, ColorIdentity | null>();
 
-	/** storage reads and writes only this plugin's data.json; no vault content is accessed. */
-	constructor(private readonly storage: SettingsStorage) {}
+	/**
+	 * storage reads and writes only this plugin's data.json; no vault content is accessed.
+	 * onEditReplaced runs once when different external settings replace an edit that was not saved, whatever caused the read.
+	 */
+	constructor(
+		private readonly storage: SettingsStorage,
+		private readonly onEditReplaced: () => void = () => {},
+	) {}
 
 	get settings(): ColorSettings {
 		return this.current.settings;
@@ -102,47 +108,33 @@ export class SettingsStore {
 		return this.cache.get(key) ?? null;
 	};
 
-	/**
-	 * Reload external data after active I/O; queued edits from before this request are rejected.
-	 * Resolves true when different external settings replaced an unsaved edit.
-	 */
-	reload(): Promise<boolean> {
+	/** Reload external data after active I/O; queued edits from before this request are rejected. */
+	reload(): Promise<void> {
 		const generation = ++this.generation;
 		return this.enqueue(async () => {
-			if (this.disposed) return false;
+			if (this.disposed) return;
 			const loaded = await this.read();
-			return !this.disposed && generation === this.generation
-				? this.install(loaded)
-				: false;
+			if (!this.disposed && generation === this.generation)
+				this.install(loaded);
 		});
 	}
 
-	/**
-	 * Queue change against the latest settings, validating and snapshotting before any host write.
-	 * pendingReplaced tells change that different external settings just replaced an unsaved edit.
-	 */
-	update(
-		change: (
-			settings: ColorSettings,
-			pendingReplaced: boolean,
-		) => ColorSettings,
-	): Promise<void> {
+	/** Queue change against the latest settings, validating and snapshotting before any host write. */
+	update(change: (settings: ColorSettings) => ColorSettings): Promise<void> {
 		const generation = this.generation;
 		return this.enqueue(async () => {
 			this.requireCurrent(generation);
 			if (!this.writable) throw new Error(t().recoverFirst);
 			const loaded = await this.read();
 			this.requireCurrent(generation);
-			const pendingReplaced =
+			if (
 				!loaded.writable ||
 				JSON.stringify(loaded.settings) !== this.diskFingerprint
-					? this.install(loaded)
-					: false;
+			)
+				this.install(loaded);
 			this.requireCurrent(generation);
 			if (!this.writable) throw new Error(t().recoverFirst);
-			const candidate = readSettings(
-				change(this.settings, pendingReplaced),
-			);
+			const candidate = readSettings(change(this.settings));
 			if (candidate.status !== 'valid')
 				throw new Error(t().invalidChange);
 			const fingerprint = JSON.stringify(candidate.settings);
@@ -172,12 +164,9 @@ export class SettingsStore {
 		});
 	}
 
-	/** Retry the retained snapshot; external settings that replaced it are kept and the lost edit is reported. */
+	/** Retry the retained snapshot; a changed external payload still wins the pre-save conflict check. */
 	retrySave(): Promise<void> {
-		return this.update((settings, pendingReplaced) => {
-			if (pendingReplaced) throw new Error(t().pendingReplaced);
-			return settings;
-		});
+		return this.update((settings) => settings);
 	}
 
 	/** Set paletteId on folderPath; null clears the assignment and restores inheritance. */
@@ -254,20 +243,19 @@ export class SettingsStore {
 		}
 	}
 
-	/**
-	 * Install loaded data and its comparison baseline without automatically saving migrations or repairs.
-	 * Returns whether it replaced an unsaved edit; an edit that did reach the disk is saved, not replaced.
-	 */
-	private install(loaded: SettingsRead): boolean {
+	/** Install loaded data and its comparison baseline without automatically saving migrations or repairs. */
+	private install(loaded: SettingsRead): void {
 		const fingerprint = JSON.stringify(loaded.settings);
-		const pendingReplaced =
+		// An edit that did reach the disk is saved, not replaced. Unreadable data has its own warning.
+		const editReplaced =
+			loaded.writable &&
 			this.hasUnsavedChanges &&
 			fingerprint !== JSON.stringify(this.settings);
 		this.current = loaded;
 		this.diskFingerprint = fingerprint;
 		this.writeError = null;
 		this.invalidate();
-		return pendingReplaced;
+		if (editReplaced) this.onEditReplaced();
 	}
 
 	/** Publish persistence state as well as model changes without discarding cached identities. */
@@ -283,12 +271,9 @@ export class SettingsStore {
 	}
 
 	/** Queue operation after preceding I/O; failure rejects its caller without poisoning later operations. */
-	private enqueue<T>(operation: () => Promise<T>): Promise<T> {
+	private enqueue(operation: () => Promise<void>): Promise<void> {
 		const pending = this.queue.then(operation);
-		this.queue = pending.then(
-			() => {},
-			() => {},
-		);
+		this.queue = pending.catch(() => {});
 		return pending;
 	}
 }

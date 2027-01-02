@@ -2,16 +2,21 @@ import { Notice } from 'obsidian';
 import { t } from '../i18n';
 import type { SettingsStore } from './store';
 
-/** Reload store and explain read-only failures or a replaced unsaved edit, without changing the saved data. */
+/** Reload store and explain actual read-only failures without replacing the original saved data. */
 export async function reloadSettings(store: SettingsStore): Promise<void> {
-	const pendingReplaced = await store.reload();
+	await store.reload();
 	if (!store.writable) {
 		new Notice(
 			store.status === 'future'
 				? t().newerSettings
 				: t().unreadableSettings,
 		);
-	} else if (pendingReplaced) new Notice(t().pendingReplaced);
+	}
+}
+
+/** Tell the user that settings changed elsewhere replaced an unsaved edit; 10 seconds give time to read it. */
+export function reportReplacedEdit(): void {
+	new Notice(t().editReplaced, 10_000);
 }
 
 /** Describe error from an edit or write; store determines whether a snapshot is actually available to retry. */

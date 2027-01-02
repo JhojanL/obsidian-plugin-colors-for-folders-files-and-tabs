@@ -109,7 +109,7 @@ export const es: Messages = {
 	changedExternally:
 		'Los ajustes de color cambiaron mientras editaba. Inténtelo de nuevo.',
 	fileNotSaved: 'No se pudo guardar el archivo de ajustes.',
-	pendingReplaced:
+	editReplaced:
 		'Los ajustes de color cambiaron en otro lugar y sus cambios sin guardar no se conservaron. Revise los ajustes actuales e inténtelo de nuevo.',
 	colorMissing: 'El color elegido ya no está en la paleta.',
 	folderRequired: 'Elija una carpeta que esté dentro de la bóveda.',

@@ -4,7 +4,7 @@ import { assignFolder } from '../../src/model/changes';
 import { defaultSettings } from '../../src/model/settings';
 import type { ColorSettings } from '../../src/model/types';
 import { createSettingsStorage } from '../../src/settings/storage';
-import { reloadSettings } from '../../src/settings/notices';
+import { reportReplacedEdit } from '../../src/settings/notices';
 import { SettingsStore } from '../../src/settings/store';
 import { Notice } from '../fixtures/obsidian';
 import { MemorySettings, deferred } from '../fixtures/settings';
@@ -64,7 +64,10 @@ function nativeSettings(bytes: string | null = null) {
 		read,
 		stat,
 		writeDisk,
-		store: new SettingsStore(createSettingsStorage(plugin)),
+		store: new SettingsStore(
+			createSettingsStorage(plugin),
+			reportReplacedEdit,
+		),
 	};
 }
 
@@ -286,51 +289,53 @@ describe('native settings protection', () => {
 		await expect(store.setAssignment('A', 'red')).rejects.toThrow(
 			'could not be saved',
 		);
-		await expect(store.retrySave()).rejects.toThrow('changed elsewhere');
+		await store.retrySave();
 		expect(store.settings.assignments).toEqual({ External: 'blue' });
 		expect(store.hasUnsavedChanges).toBe(false);
 		expect(file.bytes).toBe(external);
-		// Nothing is pending any more, so later edits apply to the external settings.
-		await store.setAssignment('B', 'green');
-		expect(store.settings.assignments).toEqual({
-			External: 'blue',
-			B: 'green',
-		});
 	});
 
-	it('still follows a folder rename when an external change replaced a pending edit', async () => {
+	it.each<[string, (store: SettingsStore) => Promise<void>, object]>([
+		['a retry', (store) => store.retrySave(), { Old: 'blue' }],
+		[
+			'a folder rename',
+			(store) => store.moveFolder('Old', 'New'),
+			{ New: 'blue' },
+		],
+		['a reload', (store) => store.reload(), { Old: 'blue' }],
+	])(
+		'tells the user once when %s finds that other settings replaced an unsaved edit',
+		async (_, action, assignments) => {
+			Notice.messages.length = 0;
+			const { file, store, writeDisk } = nativeSettings();
+			await store.reload();
+			writeDisk.mockRejectedValueOnce(new Error('EPERM'));
+			await expect(store.setAssignment('A', 'red')).rejects.toThrow();
+			file.bytes = JSON.stringify(
+				assignFolder(defaultSettings(), 'Old', 'blue'),
+			);
+			await action(store);
+			await store.reload();
+			expect(store.settings.assignments).toEqual(assignments);
+			expect(Notice.messages).toEqual([
+				expect.stringContaining('were not kept'),
+			]);
+		},
+	);
+
+	it('reports no loss when the other settings already contain the unsaved edit', async () => {
+		Notice.messages.length = 0;
 		const { file, store, writeDisk } = nativeSettings();
 		await store.reload();
 		writeDisk.mockRejectedValueOnce(new Error('EPERM'));
 		await expect(store.setAssignment('A', 'red')).rejects.toThrow();
 		file.bytes = JSON.stringify(
-			assignFolder(defaultSettings(), 'Old', 'blue'),
+			assignFolder(defaultSettings(), 'A', 'red'),
 		);
-		await store.moveFolder('Old', 'New');
-		expect(store.settings.assignments).toEqual({ New: 'blue' });
+		await store.reload();
+		expect(store.hasUnsavedChanges).toBe(false);
+		expect(Notice.messages).toEqual([]);
 	});
-
-	it.each([
-		['replaced the unsaved edit', 'Other', true],
-		['matches the unsaved edit', 'A', false],
-	])(
-		'tells the user only about a real loss when synchronized data %s',
-		async (_, folder, lost) => {
-			Notice.messages.length = 0;
-			const { file, store, writeDisk } = nativeSettings();
-			await reloadSettings(store);
-			writeDisk.mockRejectedValueOnce(new Error('EPERM'));
-			await expect(store.setAssignment('A', 'red')).rejects.toThrow();
-			file.bytes = JSON.stringify(
-				assignFolder(defaultSettings(), folder, 'red'),
-			);
-			await reloadSettings(store);
-			expect(store.settings.assignments).toEqual({ [folder]: 'red' });
-			expect(Notice.messages).toEqual(
-				lost ? [expect.stringContaining('were not kept')] : [],
-			);
-		},
-	);
 
 	it('never looks outside the plugin folder when its location is unknown', async () => {
 		const { store, plugin, read } = nativeSettings(

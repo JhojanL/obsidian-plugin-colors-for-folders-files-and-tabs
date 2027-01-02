@@ -61,6 +61,7 @@ export function paletteColorErrors(
 ): PaletteColorErrors {
 	const others = palette.filter((entry) => entry.id !== color.id);
 	const name = nameKey(color.name);
+	/** Show entry's name as the full palette does; leaving out the edited color could show a name that it already uses. */
 	const shown = (entry: PaletteColor): string =>
 		shownColorName(entry, palette);
 	const sameShown = others.find((entry) => nameKey(shown(entry)) === name);
