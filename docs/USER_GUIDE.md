@@ -113,6 +113,15 @@ show the October 12, 2026 build in Obsidian 1.14.4, with dark appearance and
 synthetic ColorsTest content. The maintainer confirmed normal operation.
 See the [image notes](../assets/images/README.md).
 
+## Language
+
+The plugin is available in English and Spanish. It follows Obsidian's language,
+set in **Settings → General → Language**; other languages show English. Restart
+Obsidian after changing it.
+
+Names of built-in colors follow the language until you rename them. Names you
+choose and your assignments never change. This guide uses the English names.
+
 ## Commands and keyboard use
 
 **Set folder color…** chooses a folder; **Manage palette** opens palette management.

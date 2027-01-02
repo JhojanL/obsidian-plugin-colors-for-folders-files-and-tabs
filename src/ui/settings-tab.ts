@@ -11,6 +11,7 @@ import {
 } from 'obsidian';
 import type { ColoringOptions } from '../model/types';
 import { nativeToggleControl, syncNativeToggle } from '../adapters/toggle';
+import { t } from '../i18n';
 import type { ColorWorkflow } from '../settings/workflow';
 import { ActionFeedback } from './feedback';
 import { captureFocus } from './focus';
@@ -35,10 +36,10 @@ export class ColorSettingsTab extends PluginSettingTab {
 		return [
 			{
 				type: 'group',
-				heading: 'Palette',
+				heading: t().palette,
 				items: [
 					{
-						name: 'Palette',
+						name: t().palette,
 						render: (setting, group) =>
 							this.renderPalette(setting, group),
 					},
@@ -46,37 +47,29 @@ export class ColorSettingsTab extends PluginSettingTab {
 			},
 			{
 				type: 'group',
-				heading: 'Folder assignments',
+				heading: t().folderAssignments,
 				items: [
 					{
-						name: 'Set folder color',
-						desc: 'Folders without an assignment inherit their nearest colored ancestor.',
+						name: t().setFolderColor,
+						desc: t().inheritanceHelp,
 						render: (setting) => this.renderAssignments(setting),
 					},
 				],
 			},
 			{
 				type: 'group',
-				heading: 'Appearance',
+				heading: t().appearance,
 				items: [
 					...(
 						[
-							[
-								'icons',
-								'Color icons',
-								'Color folder and file icons in the Explorer.',
-							],
-							[
-								'text',
-								'Color names',
-								'Also color folder and file names in the Explorer.',
-							],
+							['icons', t().colorIcons, t().colorIconsHelp],
+							['text', t().colorNames, t().colorNamesHelp],
 							[
 								'tabs',
-								'Color tab icons',
+								t().colorTabIcons,
 								Platform.isPhone
-									? 'Color file-type icons in file-backed tabs. Phones do not show tab icons.'
-									: 'Color file-type icons in file-backed tabs.',
+									? `${t().colorTabIconsHelp} ${t().noPhoneTabIcons}`
+									: t().colorTabIconsHelp,
 							],
 						] as const
 					).map(([channel, name, desc]) => ({
@@ -101,7 +94,7 @@ export class ColorSettingsTab extends PluginSettingTab {
 		this.lifetime.load();
 		group.setHeading('');
 		const header = new Setting(group.listEl)
-			.setName('Palette')
+			.setName(t().palette)
 			.setHeading()
 			.setClass('cfft-palette-heading');
 		group.listEl.before(header.settingEl);
@@ -113,7 +106,7 @@ export class ColorSettingsTab extends PluginSettingTab {
 			attr: { role: 'status', 'aria-atomic': 'true' },
 		});
 		const retry = new ButtonComponent(content)
-			.setButtonText('Retry saving')
+			.setButtonText(t().retrySaving)
 			.onClick(async () => {
 				await this.feedback?.run(() => store.retrySave());
 			});
@@ -127,16 +120,16 @@ export class ColorSettingsTab extends PluginSettingTab {
 			}),
 		);
 		this.watch(() => {
-			const failed = store.hasUnsavedChanges && store.saveError !== null;
+			const error = store.hasUnsavedChanges ? store.saveError : null;
 			banner.setText(
 				!store.writable
-					? 'Saved color settings could not be loaded. Recover the saved data or update the plugin before editing.'
-					: failed
-						? `Changes are visible but not saved. ${store.saveError} Select Retry saving.`
+					? t().settingsUnavailable
+					: error !== null
+						? t().saveFailed(error)
 						: '',
 			);
-			banner.hidden = store.writable && !failed;
-			retry.buttonEl.hidden = !failed;
+			banner.hidden = store.writable && error === null;
+			retry.buttonEl.hidden = error === null;
 			retry.setDisabled(!store.writable || !!this.feedback?.running);
 		});
 		lifetime.register(store.subscribe(() => this.refresh()));
@@ -148,13 +141,11 @@ export class ColorSettingsTab extends PluginSettingTab {
 		setting.setClass('cfft-assignment-content');
 		let assign: ButtonComponent;
 		new Setting(setting.settingEl)
-			.setName('Set folder color')
-			.setDesc(
-				'Folders without an assignment inherit their nearest colored ancestor.',
-			)
+			.setName(t().setFolderColor)
+			.setDesc(t().inheritanceHelp)
 			.addButton((button) => {
 				assign = button
-					.setButtonText('Set folder color…')
+					.setButtonText(t().openFolderColor)
 					.onClick(() => this.workflow.chooseFolder());
 				button.buttonEl.dataset.cfftFocus = 'choose-folder';
 			});
@@ -179,7 +170,7 @@ export class ColorSettingsTab extends PluginSettingTab {
 						TFolder;
 					return {
 						path,
-						name: color?.name ?? 'Unknown color',
+						name: color?.name ?? t().unknownColor,
 						exists,
 					};
 				});
@@ -191,25 +182,27 @@ export class ColorSettingsTab extends PluginSettingTab {
 			assignments.empty();
 			inheritedActions.length = 0;
 			if (!entries.length)
-				new Setting(assignments).setDesc('No explicit assignments.');
+				new Setting(assignments).setDesc(t().noAssignments);
 			for (const { path, name, exists } of entries) {
 				new Setting(assignments)
 					.setName(path)
-					.setDesc(`${name}${exists ? '' : ' · Folder missing'}`)
+					.setDesc(
+						`${name}${exists ? '' : ` · ${t().folderMissing}`}`,
+					)
 					.addButton((button) => {
 						button
-							.setButtonText('Change')
+							.setButtonText(t().change)
 							.setDisabled(!exists || !store.writable)
 							.onClick(() => this.workflow.openAssignment(path));
 						button.buttonEl.setAttribute(
 							'aria-label',
-							`Change color for ${path}`,
+							t().changeFolderColor(path),
 						);
 						button.buttonEl.dataset.cfftFocus = `assign-${path}`;
 					})
 					.addButton((button) => {
 						button
-							.setButtonText('Use inherited color')
+							.setButtonText(t().useInheritedColor)
 							.setDisabled(disabled)
 							.onClick(async () => {
 								await this.feedback?.run(() =>
@@ -218,7 +211,7 @@ export class ColorSettingsTab extends PluginSettingTab {
 							});
 						button.buttonEl.setAttribute(
 							'aria-label',
-							`Use inherited color for ${path}`,
+							t().inheritFolderColor(path),
 						);
 						button.buttonEl.dataset.cfftFocus = `inherit-${path}`;
 						inheritedActions.push(button);

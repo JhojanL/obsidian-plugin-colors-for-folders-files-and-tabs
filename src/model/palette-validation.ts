@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { readColorSeed } from './settings';
 import type { ColorSeed, PaletteColor } from './types';
 
@@ -25,9 +26,9 @@ function numberedName(
 	return `${base} ${number}`;
 }
 
-/** Choose the lowest unused Color number in palette, for colors without a descriptive name. */
+/** Choose the lowest unused number for a color in palette, for colors without a descriptive name. */
 export function nextColorName(palette: readonly PaletteColor[]): string {
-	return numberedName(palette, 'Color', 1);
+	return numberedName(palette, t().numberedColor, 1);
 }
 
 /** Keep name when palette has no equivalent; otherwise number it, starting at 2. */
@@ -61,11 +62,7 @@ export function paletteColorErrors(
 		? others.find((entry) => hexKey(resolveSeedHex(entry.seed)) === hex)
 		: undefined;
 	return {
-		nameError: sameName
-			? `A color named "${sameName.name}" already exists.`
-			: '',
-		hexError: sameHex
-			? `This color already exists as "${sameHex.name}".`
-			: '',
+		nameError: sameName ? t().nameExists(sameName.name) : '',
+		hexError: sameHex ? t().hexExists(sameHex.name) : '',
 	};
 }

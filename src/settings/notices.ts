@@ -1,4 +1,5 @@
 import { Notice } from 'obsidian';
+import { t } from '../i18n';
 import type { SettingsStore } from './store';
 
 /** Reload store and explain actual read-only failures without replacing the original saved data. */
@@ -7,8 +8,8 @@ export async function reloadSettings(store: SettingsStore): Promise<void> {
 	if (!store.writable) {
 		new Notice(
 			store.status === 'future'
-				? 'Color settings were saved by a newer plugin version. Update the plugin before editing colors.'
-				: 'Color settings could not be loaded. Saved data was kept; recover it before editing colors.',
+				? t().newerSettings
+				: t().unreadableSettings,
 		);
 	}
 }
@@ -18,11 +19,10 @@ export function settingsErrorMessage(
 	error: unknown,
 	store: SettingsStore,
 ): string {
-	const detail = error instanceof Error ? ` ${error.message}` : '';
-	const recovery = store.hasUnsavedChanges
-		? ' Unsaved changes are kept. Try the action again, or select Retry saving in settings to save them.'
-		: '';
-	return `Could not update colors.${detail}${recovery}`;
+	const message = [t().updateFailed];
+	if (error instanceof Error) message.push(error.message);
+	if (store.hasUnsavedChanges) message.push(t().unsavedKept);
+	return message.join(' ');
 }
 
 /** Report error using store's current persistence state; rejected drafts are not claimed as retained settings. */

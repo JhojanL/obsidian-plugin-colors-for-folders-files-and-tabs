@@ -1,6 +1,7 @@
-import { Plugin } from 'obsidian';
+import { getLanguage, Plugin } from 'obsidian';
 import { registerHostIntegration } from './adapters/register';
 import { registerSettingsEvents } from './adapters/settings-events';
+import { setLanguage } from './i18n';
 import { reloadSettings } from './settings/notices';
 import { createSettingsStorage } from './settings/storage';
 import { SettingsStore } from './settings/store';
@@ -11,6 +12,7 @@ export default class ColorsPlugin extends Plugin {
 	settings!: SettingsStore;
 
 	async onload(): Promise<void> {
+		setLanguage(getLanguage());
 		this.settings = new SettingsStore(createSettingsStorage(this));
 		this.register(() => this.settings.dispose());
 		await reloadSettings(this.settings);

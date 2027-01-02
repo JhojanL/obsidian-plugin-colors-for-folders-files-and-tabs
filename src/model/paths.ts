@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 /** Normalize vault-relative path separators and dot segments, preserving case and whitespace. */
 export function normalizeVaultPath(path: string): string | null {
 	if (
@@ -18,8 +20,7 @@ export function isInSubtree(path: string, subtree: string): boolean {
 /** Require path to identify a non-root folder before mutating its assignments. */
 export function requireFolderPath(path: string): string {
 	const normalized = normalizeVaultPath(path);
-	if (!normalized)
-		throw new Error('A non-root vault folder path is required.');
+	if (!normalized) throw new Error(t().folderRequired);
 	return normalized;
 }
 
@@ -39,10 +40,7 @@ export function rewriteAssignments(
 		const nextPath = isInSubtree(path, from)
 			? to + path.slice(from.length)
 			: path;
-		if (rewritten.has(nextPath))
-			throw new Error(
-				'Moving folder color assignments would replace an existing assignment.',
-			);
+		if (rewritten.has(nextPath)) throw new Error(t().moveConflict);
 		rewritten.set(nextPath, id);
 	}
 	return Object.fromEntries(rewritten);

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import {
 	paletteColorErrors,
 	type SeedHexResolver,
@@ -36,10 +37,10 @@ export function readColorDraft(
 		options.palette ?? [],
 		options.resolveSeedHex,
 	);
-	const nameError = color.name ? conflicts.nameError : 'Enter a color name.';
+	const nameError = color.name ? conflicts.nameError : t().nameRequired;
 	const hexError = seed?.startsWith('#')
 		? conflicts.hexError
-		: 'Enter six hex digits, such as #8b6cef.';
+		: t().hexRequired;
 	return {
 		color: !nameError && !hexError && seed ? color : null,
 		nameError,

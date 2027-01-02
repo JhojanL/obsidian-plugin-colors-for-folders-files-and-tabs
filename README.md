@@ -34,6 +34,7 @@ For updates or manual installation, see the [user guide](docs/USER_GUIDE.md#inst
 - Folder colors that flow to files and subfolders, with subtle variations.
 - Separate controls for file explorer icons, file explorer names and tab icons.
 - Quick access through folder menus, settings and the command palette.
+- English and Spanish interface that follows Obsidian's language.
 - Saved preferences with recovery guidance if settings cannot be loaded or saved.
 - Offline use without accounts, telemetry or changes to your notes.
 

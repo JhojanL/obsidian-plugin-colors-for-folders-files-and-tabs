@@ -124,6 +124,8 @@ Run them with **Native interface** (Settings → Interface) on and off where mar
 - Add, edit, suggest and delete a color; picker, hex and name stay synchronized.
 - Measured contrast meets the thresholds above in light and dark, with Color names on.
 - Basic TalkBack use announces names, selection, switches and errors.
+- With Obsidian in Spanish and in English, menus, Settings and dialogs show that language
+  without cut-off text. Restart Obsidian after each language change.
 - A first install accepts edits; a malformed `data.json` keeps its bytes and locks editing.
 
 Record the phone, Android, Obsidian and WebView versions, theme, artifact hashes and

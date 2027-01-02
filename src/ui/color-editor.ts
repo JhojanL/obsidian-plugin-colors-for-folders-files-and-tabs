@@ -7,6 +7,7 @@ import {
 import { readMode } from '../adapters/appearance';
 import { suggestColors, type ColorSuggestion } from '../color/suggest';
 import type { AppearanceMode } from '../color/variants';
+import { t } from '../i18n';
 import {
 	nextColorName,
 	uniqueColorName,
@@ -23,6 +24,12 @@ import { ActionFeedback } from './feedback';
 import { ColorModal } from './modal';
 import { ColorPreview } from './preview';
 
+/** Create a unique palette ID; crypto.randomUUID is missing outside secure contexts and in older mobile web views. */
+function newColorId(): string {
+	const bytes = crypto.getRandomValues(new Uint8Array(16));
+	return `custom-${[...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** Keep custom color inputs local until Apply; picker and hex edits share one validation path. */
 export class ColorEditor extends ColorModal {
 	private readonly id: string;
@@ -38,7 +45,7 @@ export class ColorEditor extends ColorModal {
 		private readonly original?: PaletteColor,
 	) {
 		super(workflow);
-		this.id = original?.id ?? `custom-${crypto.randomUUID()}`;
+		this.id = original?.id ?? newColorId();
 		this.name = original?.name ?? '';
 	}
 
@@ -60,7 +67,7 @@ export class ColorEditor extends ColorModal {
 
 	onOpen(): void {
 		super.onOpen();
-		this.setTitle(this.original ? 'Edit color' : 'Add color');
+		this.setTitle(this.original ? t().editColor : t().addColor);
 		let nameInput: TextComponent;
 		let hexInput: TextComponent;
 		let picker: ColorComponent;
@@ -82,36 +89,36 @@ export class ColorEditor extends ColorModal {
 			attr: { id: `${this.id}-name-error`, role: 'status' },
 		});
 		const nameSetting = new Setting(this.contentEl)
-			.setName('Color name')
+			.setName(t().colorName)
 			.addText((input) => {
 				nameInput = input;
 				input.setValue(this.name).onChange((value) => {
 					this.name = value;
 					validate();
 				});
-				input.inputEl.setAttribute('aria-label', 'Color name');
+				input.inputEl.setAttribute('aria-label', t().colorName);
 				input.inputEl.setAttribute('aria-describedby', nameError.id);
 			});
 		nameSetting.settingEl.after(nameError);
 		const pickerSetting = new Setting(this.contentEl)
-			.setName('Color picker')
+			.setName(t().colorPicker)
 			.addColorPicker((input) => {
 				picker = input;
 			});
 		const pickerInput =
 			pickerSetting.controlEl.querySelector<HTMLInputElement>('input');
-		pickerInput?.setAttribute('aria-label', 'Color picker');
+		pickerInput?.setAttribute('aria-label', t().colorPicker);
 		const hexError = this.contentEl.createDiv({
 			cls: 'cfft-error',
 			attr: { id: `${this.id}-hex-error`, role: 'status' },
 		});
 		const hexSetting = new Setting(this.contentEl)
-			.setName('Hex color')
-			.setDesc('Use # followed by six hex digits.')
+			.setName(t().hexColor)
+			.setDesc(t().hexHelp)
 			.addText((input) => {
 				hexInput = input;
 				input.setValue(this.hex).onChange((value) => setHex(value));
-				input.inputEl.setAttribute('aria-label', 'Hex color');
+				input.inputEl.setAttribute('aria-label', t().hexColor);
 				input.inputEl.setAttribute('aria-describedby', hexError.id);
 				input.inputEl.spellcheck = false;
 			});
@@ -120,14 +127,14 @@ export class ColorEditor extends ColorModal {
 		if (this.original?.seed.startsWith('--'))
 			this.contentEl.createEl('p', {
 				cls: 'setting-item-description',
-				text: 'This color follows your theme until you change its hex value.',
+				text: t().followsTheme,
 			});
 		const sample = this.contentEl.createDiv({ cls: 'cfft-color-preview' });
 		sample.createSpan({
 			cls: 'cfft-swatch',
 			attr: { 'aria-hidden': 'true' },
 		});
-		const label = sample.createSpan({ text: 'Folder preview' });
+		const label = sample.createSpan({ text: t().folderPreview });
 		// Focus stays on the button, so screen readers need the filled-in values announced.
 		if (!this.original)
 			suggestionStatus = this.contentEl.createDiv({
@@ -136,7 +143,7 @@ export class ColorEditor extends ColorModal {
 			});
 		this.contentEl.createEl('p', {
 			cls: 'setting-item-description',
-			text: 'Preview adjusts the color for this appearance. Descendants use subtle variations.',
+			text: t().previewHelp,
 		});
 		const preview = this.lifetime.addChild(
 			new ColorPreview(this.app, () =>
@@ -172,42 +179,42 @@ export class ColorEditor extends ColorModal {
 				readMode(sample.ownerDocument),
 			);
 			if (!suggestion) {
-				hexError.setText(
-					'No unused suggestion found. Choose a color manually.',
-				);
+				hexError.setText(t().noSuggestion);
 				return;
 			}
-			let description = suggestion.name ?? 'color';
+			const suggestedName =
+				suggestion.name && t().suggestedNames[suggestion.name];
+			let announcedName = suggestedName ?? null;
 			if (!this.name.trim() || this.name === this.suggestedName) {
 				const palette = this.workflow.store.settings.palette;
-				this.suggestedName = suggestion.name
-					? uniqueColorName(palette, suggestion.name)
+				this.suggestedName = suggestedName
+					? uniqueColorName(palette, suggestedName)
 					: nextColorName(palette);
 				this.name = this.suggestedName;
-				description = this.suggestedName;
+				announcedName = this.suggestedName;
 				nameInput!.setValue(this.name);
 			}
 			setHex(suggestion.hex);
 			suggestionStatus?.setText(
-				`Suggested ${description}, ${suggestion.hex}.`,
+				t().suggestedColor(announcedName, suggestion.hex),
 			);
 		};
 		const actions = new Setting(this.contentEl);
 		if (!this.original)
 			actions.addButton((button) => {
 				button.buttonEl.addClass('cfft-suggest-color');
-				button.setButtonText('Suggest color').onClick(() => {
+				button.setButtonText(t().suggestColor).onClick(() => {
 					applySuggestion();
 					button.buttonEl.focus();
 				});
 			});
 		actions
 			.addButton((button) =>
-				button.setButtonText('Cancel').onClick(() => this.close()),
+				button.setButtonText(t().cancel).onClick(() => this.close()),
 			)
 			.addButton((button) => {
 				apply = button
-					.setButtonText('Apply')
+					.setButtonText(t().apply)
 					.setCta()
 					.onClick(async () => {
 						validate(true);
@@ -277,7 +284,7 @@ export class ColorEditor extends ColorModal {
 					feedback.running ||
 					!this.workflow.store.writable,
 			);
-			label.setText(this.draft?.name || 'Folder preview');
+			label.setText(this.draft?.name || t().folderPreview);
 			sample.hidden = !this.draft;
 			preview.render();
 		};

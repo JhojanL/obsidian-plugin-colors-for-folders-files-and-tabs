@@ -1,3 +1,4 @@
+import type { Messages } from '../i18n/en';
 import type { SeedHexResolver } from '../model/palette-validation';
 import type { ColorSeed, ThemeColorToken } from '../model/types';
 import { adaptColor } from './adapt';
@@ -7,8 +8,8 @@ import { parseColor, toHex, type Rgba } from './rgba';
 import type { AppearanceMode } from './variants';
 
 export interface ColorSuggestion {
-	/** Descriptive English name; generated colors have none. */
-	readonly name?: string;
+	/** Descriptive English name, translated when shown; generated colors have none. */
+	readonly name?: keyof Messages['suggestedNames'];
 	readonly hex: `#${string}`;
 }
 

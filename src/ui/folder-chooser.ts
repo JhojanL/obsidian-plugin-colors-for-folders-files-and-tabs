@@ -1,4 +1,5 @@
 import { SuggestModal, type TFolder } from 'obsidian';
+import { t } from '../i18n';
 import type { ColorWorkflow } from '../settings/workflow';
 
 /** Search loaded folder metadata, including folders with no open note, using Obsidian's native suggester. */
@@ -6,13 +7,13 @@ export class FolderChooser extends SuggestModal<TFolder> {
 	/** workflow supplies the vault and opens the assignment dialog after a native selection. */
 	constructor(private readonly workflow: ColorWorkflow) {
 		super(workflow.app);
-		this.setPlaceholder('Choose a folder…');
-		this.inputEl.setAttribute('aria-label', 'Choose a folder');
-		this.emptyStateText = 'No matching folders.';
+		this.setPlaceholder(t().chooseFolderPlaceholder);
+		this.inputEl.setAttribute('aria-label', t().chooseFolder);
+		this.emptyStateText = t().noMatchingFolders;
 		this.setInstructions([
-			{ command: '↑↓', purpose: 'Choose a folder' },
-			{ command: '↵', purpose: 'Set folder color' },
-			{ command: 'esc', purpose: 'Cancel' },
+			{ command: '↑↓', purpose: t().chooseFolder },
+			{ command: '↵', purpose: t().setFolderColor },
+			{ command: 'esc', purpose: t().cancel },
 		]);
 	}
 

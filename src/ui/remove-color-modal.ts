@@ -1,4 +1,5 @@
 import { Setting, type ButtonComponent } from 'obsidian';
+import { t } from '../i18n';
 import type { PaletteColor } from '../model/types';
 import type { ColorWorkflow } from '../settings/workflow';
 import { ActionFeedback } from './feedback';
@@ -17,13 +18,13 @@ export class RemoveColorModal extends ColorModal {
 
 	onOpen(): void {
 		super.onOpen();
-		this.setTitle('Remove color?');
+		this.setTitle(t().removeColorTitle);
 		this.contentEl.createEl('p', {
-			text: `Remove ${this.color.name} from the palette?`,
+			text: t().removeQuestion(this.color.name),
 		});
 		if (this.references.length) {
 			this.contentEl.createEl('p', {
-				text: `This clears ${this.references.length} explicit folder assignment${this.references.length === 1 ? '' : 's'}. Affected folders and their descendants inherit their nearest remaining colored ancestor, or become neutral.`,
+				text: t().removeEffect(this.references.length),
 			});
 			const list = this.contentEl.createEl('ul', {
 				cls: 'cfft-reference-list',
@@ -42,11 +43,11 @@ export class RemoveColorModal extends ColorModal {
 		new Setting(this.contentEl)
 			.setClass('cfft-dialog-actions')
 			.addButton((button) =>
-				button.setButtonText('Cancel').onClick(() => this.close()),
+				button.setButtonText(t().cancel).onClick(() => this.close()),
 			)
 			.addButton((button) => {
 				remove = button
-					.setButtonText('Remove color')
+					.setButtonText(t().removeColor)
 					.setDestructive()
 					.setDisabled(!this.workflow.store.writable)
 					.onClick(async () => {
