@@ -1,4 +1,5 @@
 import { TFolder, type Plugin } from 'obsidian';
+import { t } from '../i18n';
 import { ColorWorkflow } from '../settings/workflow';
 import type { SettingsStore } from '../settings/store';
 import { ColorSettingsTab } from './settings-tab';
@@ -17,12 +18,12 @@ export function registerColorControls(
 	});
 	plugin.addCommand({
 		id: 'set-folder-color',
-		name: 'Set folder color…',
+		name: t().openFolderColor,
 		callback: () => workflow.chooseFolder(),
 	});
 	plugin.addCommand({
 		id: 'manage-palette',
-		name: 'Manage palette',
+		name: t().managePalette,
 		callback: () => workflow.managePalette(),
 	});
 	plugin.registerEvent(
@@ -35,14 +36,14 @@ export function registerColorControls(
 				return;
 			menu.addItem((item) =>
 				item
-					.setTitle('Set folder color…')
+					.setTitle(t().openFolderColor)
 					.setIcon('palette')
 					.setDisabled(!store.writable)
 					.onClick(() => workflow.openAssignment(file.path)),
 			);
 			menu.addItem((item) =>
 				item
-					.setTitle('Use inherited color')
+					.setTitle(t().useInheritedColor)
 					.setIcon('undo-2')
 					.setDisabled(
 						!store.writable ||

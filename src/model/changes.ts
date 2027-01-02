@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { paletteColorErrors, type SeedHexResolver } from './palette-validation';
 import {
 	requireFolderPath,
@@ -20,7 +21,7 @@ export function assignFolder(
 		paletteId !== null &&
 		!settings.palette.some((color) => color.id === paletteId)
 	)
-		throw new Error('The selected palette color does not exist.');
+		throw new Error(t().colorMissing);
 	if (paletteId === null) {
 		if (!Object.prototype.hasOwnProperty.call(settings.assignments, path))
 			return settings;

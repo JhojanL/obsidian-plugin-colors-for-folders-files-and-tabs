@@ -1,4 +1,5 @@
 import { Setting, setIcon, type ButtonComponent } from 'obsidian';
+import { t } from '../i18n';
 import type { ColorWorkflow } from '../settings/workflow';
 import { ActionFeedback } from './feedback';
 import { ColorModal } from './modal';
@@ -16,12 +17,12 @@ export class AssignmentModal extends ColorModal {
 
 	onOpen(): void {
 		super.onOpen();
-		this.setTitle('Set folder color');
+		this.setTitle(t().setFolderColor);
 		const context = this.contentEl.createDiv({
 			cls: 'cfft-folder-context',
 			attr: {
 				role: 'group',
-				'aria-label': `Folder: ${this.path}`,
+				'aria-label': t().folderLabel(this.path),
 				title: this.path,
 			},
 		});
@@ -65,7 +66,7 @@ export class AssignmentModal extends ColorModal {
 			.setClass('cfft-dialog-actions')
 			.addButton((button) => {
 				inherit = button
-					.setButtonText('Use inherited color')
+					.setButtonText(t().useInheritedColor)
 					.onClick(async () => {
 						await feedback.run(
 							() => this.workflow.assign(this.path, null),
@@ -74,11 +75,11 @@ export class AssignmentModal extends ColorModal {
 					});
 			})
 			.addButton((button) =>
-				button.setButtonText('Cancel').onClick(() => this.close()),
+				button.setButtonText(t().cancel).onClick(() => this.close()),
 			)
 			.addButton((button) => {
 				apply = button
-					.setButtonText('Apply')
+					.setButtonText(t().apply)
 					.setCta()
 					.onClick(async () => {
 						if (panel.selection)
@@ -101,15 +102,16 @@ export class AssignmentModal extends ColorModal {
 			summary.setText(
 				identity
 					? identity.assignedPath === this.path
-						? `Assigned ${identity.color.name}.`
-						: `Inherits ${identity.color.name} from ${identity.assignedPath}.`
-					: 'No colored ancestor. This folder is neutral.',
+						? t().assignedColor(identity.color.name)
+						: t().inheritedColor(
+								identity.color.name,
+								identity.assignedPath,
+							)
+					: t().noInheritedColor,
 			);
 			unsaved.hidden = !this.workflow.store.hasUnsavedChanges;
 			unsaved.setText(
-				this.workflow.store.hasUnsavedChanges
-					? 'Changes are not saved yet.'
-					: '',
+				this.workflow.store.hasUnsavedChanges ? t().notSavedYet : '',
 			);
 			apply?.setDisabled(
 				!panel.selection ||

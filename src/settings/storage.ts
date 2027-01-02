@@ -1,4 +1,5 @@
 import type { DataAdapter, PluginManifest } from 'obsidian';
+import { t } from '../i18n';
 import type { ColorSettings } from '../model/types';
 import type { SettingsStorage } from './store';
 
@@ -53,8 +54,7 @@ export function createSettingsStorage(
 		saveData: async (settings) => {
 			await plugin.saveData(settings);
 			// Obsidian resolves saveData even when its disk write failed.
-			if (!(await isOnDisk(settings)))
-				throw new Error('The settings file could not be saved.');
+			if (!(await isOnDisk(settings))) throw new Error(t().fileNotSaved);
 		},
 	};
 }

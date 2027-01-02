@@ -27,6 +27,8 @@ in an issue before implementation. Suspected vulnerabilities belong in the
   plugin/command/palette IDs and stored-data compatibility.
 - Preserve native names, focus/selection and keyboard behavior. Meet the project's
   **4.5:1 text / 3:1 glyph** contrast thresholds and provide cues beyond color.
+- Add interface text in English and Spanish together; see
+  [interface text](docs/DEVELOPMENT.md#interface-text).
 - Scope styles and host internals to their existing modules; clean up owned resources.
 - Preserve exact pins and the lockfile. Do not bypass hooks or weaken checks.
   Inspect the index after pre-commit fixes, especially when partially staging.

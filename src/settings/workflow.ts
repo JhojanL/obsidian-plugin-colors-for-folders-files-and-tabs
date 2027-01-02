@@ -1,4 +1,5 @@
 import { Notice, TFolder, type App, type Modal } from 'obsidian';
+import { t } from '../i18n';
 import { assignFolder, removePaletteColor } from '../model/changes';
 import type { PaletteColor } from '../model/types';
 import { AssignmentModal } from '../ui/assignment-modal';
@@ -32,9 +33,7 @@ export class ColorWorkflow {
 			path === '/' ||
 			path === ''
 		) {
-			new Notice(
-				'This folder is no longer available. Choose another folder.',
-			);
+			new Notice(t().folderUnavailable);
 			return;
 		}
 		this.show(new AssignmentModal(this, path));
@@ -69,9 +68,7 @@ export class ColorWorkflow {
 				paletteId !== null &&
 				!(this.app.vault.getAbstractFileByPath(path) instanceof TFolder)
 			)
-				throw new Error(
-					'This folder moved or was deleted. Choose it again.',
-				);
+				throw new Error(t().folderMoved);
 			return assignFolder(settings, path, paletteId);
 		});
 	}
@@ -90,9 +87,7 @@ export class ColorWorkflow {
 				JSON.stringify(references) !==
 				JSON.stringify(reviewedReferences)
 			)
-				throw new Error(
-					'Folder references changed. Close this dialog and review the removal again.',
-				);
+				throw new Error(t().referencesChanged);
 			return removePaletteColor(settings, paletteId);
 		});
 	}

@@ -12,6 +12,7 @@ There are no added runtime packages in the current production bundle.
 | `src/color/`    | Derive bounded color variations and adapt contrast on measured backgrounds |
 | `src/adapters/` | Guard host identities, observe relevant DOM and own decoration lifecycle   |
 | `src/ui/`       | Native settings, palette controls, dialogs and commands                    |
+| `src/i18n/`     | Hold interface text and select it from Obsidian's language                 |
 
 ## Data and rendering
 
@@ -39,6 +40,11 @@ There are no added runtime packages in the current production bundle.
   damaged settings while allowing first-install defaults. It also reads `data.json`
   back after each save, because Obsidian resolves `saveData()` even when the disk
   write failed; an unconfirmed save stays unsaved and can be retried.
+- Interface text lives in one typed object per language, selected once at load with
+  `getLanguage()`; unsupported languages use English. `data.json` always stores the
+  English default color names, so its contents do not depend on the language.
+  Names are translated after reading and restored before saving, except when that
+  would repeat another color's name.
 - Internal host assumptions belong in guarded adapters. Avoid framework rewrites,
   global DOM scans, persistent computed-style caches and new runtime dependencies.
 - Native names, controls, focus and selection remain meaningful without color.
