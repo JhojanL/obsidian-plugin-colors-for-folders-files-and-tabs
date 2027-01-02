@@ -1,8 +1,8 @@
 # User guide
 
 The plugin colors folder/file icons, optional Explorer names and file-backed tab
-icons. A folder's assignment applies to its descendants until another folder
-overrides it. It uses local settings and vault path/type metadata; it never reads
+icons. A folder's color applies to everything inside it, until a subfolder with its
+own color overrides it. It uses local settings and vault path/type metadata; it never reads
 or changes note contents.
 
 ## Installation
@@ -45,7 +45,7 @@ Open a folder's context menu and choose **Set folder color…**, select a named
 color, then choose **Apply**. **Cancel** or **Escape** discards the assignment
 selection. Palette edits made inside the dialog are saved separately.
 
-![Folder context menu with Set folder color and Use inherited color actions.](../assets/images/folder_right_click.png)
+![Right-click menu of the Client work folder, with Set folder color highlighted above Use inherited color.](../assets/images/folder_right_click.png)
 
 The command **Set folder color…** opens a searchable folder chooser. You can also
 use the button in **Settings → Colors for Folders Files and Tabs → Folder colors**.
@@ -53,12 +53,16 @@ Assignments apply to non-root folders; files receive their containing folder's c
 
 ### Inheritance and overrides
 
-| Assignment                              | Result                                     |
-| --------------------------------------- | ------------------------------------------ |
-| `Projects` → Purple                     | Its unassigned descendants inherit Purple. |
-| `Projects/Project-Alpha` → Blue         | This branch inherits Blue instead.         |
-| Clear Project-Alpha's assignment        | The branch inherits Purple again.          |
-| Clear Projects with no colored ancestor | Unassigned descendants become neutral.     |
+| Action                                                | Result                                                                          |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Set `Client work` to Purple                           | Its files and subfolders without their own color use Purple.                    |
+| Set `Client work/Website redesign` to Blue            | That subfolder and its files use Blue instead.                                  |
+| Choose **Use inherited color** for `Website redesign` | It uses Purple again.                                                           |
+| Choose **Use inherited color** for `Client work`      | It has no colored parent, so it and anything that used its color have no color. |
+
+![File explorer where Client work, its Invoices subfolder and Meeting notes are purple, while Website redesign and its two files are blue.](../assets/images/sidebar_full_color.png)
+
+Names are colored in this example. By default, only icons are colored.
 
 Use **Use inherited color** in the folder menu, assignment dialog or Settings
 list to clear an explicit assignment. Other descendant overrides remain intact.
@@ -93,7 +97,7 @@ color you already have. Once few named colors remain, generated ones named `Colo
 and dark backgrounds, so spacing may differ in other themes. Like any palette color,
 a suggestion adjusts for contrast when shown.
 
-![Plugin Settings showing the named palette, Add color, edit/delete controls and folder assignments.](../assets/images/config_panel_1.png)
+![Plugin settings with the eight built-in colors, their edit and remove buttons, Add color and the first folder colors.](../assets/images/config_panel_1.png)
 
 ## Appearance preferences
 
@@ -106,13 +110,10 @@ a suggestion adjusts for contrast when shown.
 Preferences are independent and preserve assignments. Tab names retain the
 theme's styling. Native focus, selection and names remain usable without color.
 
-![Appearance section with all three coloring preferences enabled beneath folder overrides.](../assets/images/config_panel_2.png)
+![Folder colors list above the Appearance section, with the default switches: icons on, names off and tab icons on.](../assets/images/config_panel_2.png)
 
-This capture has coloring of names turned on; the default is off. It and the
-Settings capture above show the earlier labels. All supplied images
-show the October 12, 2026 build in Obsidian 1.14.4, with dark appearance and
-synthetic ColorsTest content. The maintainer confirmed normal operation.
-See the [image notes](../assets/images/README.md).
+The screenshots in this guide show version 0.3.1 in Obsidian 1.16.2 with the default
+theme and made-up notes. See the [image notes](../assets/images/README.md).
 
 ## Language
 
