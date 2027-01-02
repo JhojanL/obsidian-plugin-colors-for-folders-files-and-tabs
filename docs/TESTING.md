@@ -112,7 +112,7 @@ nor the phone sidebar's separate window.
    Do not override the display size or enable extra privileged debugging settings.
 5. Disable the plugin before replacing `data.json`, and restore its exact bytes afterwards.
 6. Clean up only after the last phone check: remove the port forward you created, use
-   **Forget vault**, confirm the marker note again, then delete that test folder. Restore the
+   **Forget vault**, confirm the marker note again, then delete only that vault folder. Restore the
    app's language, appearance and **Native interface** settings.
 
 ### Required checks
@@ -129,7 +129,7 @@ Run them with **Native interface** (Settings → Interface) on and off where mar
 - Add, edit, suggest and delete a color; picker, hex and name stay synchronized.
 - Palette buttons measure 48 px, and long color names stay readable beside them.
 - After each save, `data.json` has the change and the app reports no failed save.
-- Measured contrast meets the thresholds above in light and dark, with Color names on.
+- Measured contrast meets the thresholds above in light and dark, with coloring of names on.
 - Basic TalkBack use announces names, selection, switches and errors.
 - With Obsidian in Spanish and in English, menus, Settings and dialogs show that language
   without cut-off text. Restart Obsidian after each language change.

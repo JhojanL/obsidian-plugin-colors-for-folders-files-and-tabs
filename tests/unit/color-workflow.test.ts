@@ -158,13 +158,15 @@ describe('custom color input', () => {
 			button('Apply').click();
 			await store.flush();
 		}
-		const ids = store.settings.palette.slice(-2).map(({ id }) => id);
-		expect(new Set(ids).size).toBe(2);
-		await store.setAssignment('Projects', ids[1]!);
 		// Reading the file again rejects IDs that the settings format does not accept.
 		await store.reload();
 		expect(store.writable).toBe(true);
-		expect(store.settings.assignments).toEqual({ Projects: ids[1] });
+		// A repeated ID would replace the first color instead of adding the second.
+		const added = store.settings.palette.filter(({ name }) =>
+			['First', 'Second'].includes(name),
+		);
+		expect(added.map(({ name }) => name)).toEqual(['First', 'Second']);
+		expect(new Set(added.map(({ id }) => id)).size).toBe(2);
 	});
 	it('changes the color and its generated name together on every click, then starts over', async () => {
 		const { workflow } = await fixture();
