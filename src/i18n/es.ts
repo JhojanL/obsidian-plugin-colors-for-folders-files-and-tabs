@@ -30,8 +30,7 @@ export const es: Messages = {
 	paletteColors: 'Colores de la paleta',
 	editNamedColor: (name) => `Editar ${name}`,
 	deleteNamedColor: (name) => `Eliminar ${name}`,
-	emptyPalette:
-		'Todavía no hay colores. Seleccione «Añadir color» para empezar.',
+	emptyPalette: 'Todavía no hay colores. Añada uno para empezar.',
 	selectedColor: (name) => `Color seleccionado: ${name}.`,
 	selectColor: 'Elija un color.',
 

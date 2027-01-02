@@ -131,8 +131,7 @@ describe('interface language', () => {
 	it.each([
 		['en', en],
 		['es', es],
-	])('names real buttons in %s instructions', (_code, messages) => {
-		expect(messages.emptyPalette).toContain(messages.addColor);
+	])('names the real save button in %s instructions', (_code, messages) => {
 		for (const guidance of [messages.saveFailed(''), messages.unsavedKept])
 			expect(guidance).toContain(messages.retrySaving);
 	});

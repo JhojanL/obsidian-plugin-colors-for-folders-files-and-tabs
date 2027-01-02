@@ -29,7 +29,7 @@ export const en = {
 	paletteColors: 'Palette colors',
 	editNamedColor: (name: string) => `Edit ${name}`,
 	deleteNamedColor: (name: string) => `Delete ${name}`,
-	emptyPalette: 'No colors yet. Select Add color to begin.',
+	emptyPalette: 'No colors yet. Add a color to begin.',
 	selectedColor: (name: string) => `${name} selected.`,
 	selectColor: 'Select a color.',
 
@@ -73,15 +73,15 @@ export const en = {
 	inheritFolderColor: (path: string) => `Use inherited color for ${path}`,
 	appearance: 'Appearance',
 	colorIcons: 'Color icons',
-	colorIconsHelp: 'Color folder and file icons in the Explorer.',
+	colorIconsHelp: 'Color folder and file icons in the file explorer.',
 	colorNames: 'Color names',
-	colorNamesHelp: 'Also color folder and file names in the Explorer.',
+	colorNamesHelp: 'Also color folder and file names in the file explorer.',
 	colorTabIcons: 'Color tab icons',
 	colorTabIconsHelp: 'Color file-type icons in file-backed tabs.',
 	settingsUnavailable:
 		'Saved color settings could not be loaded. Recover the saved data or update the plugin before editing.',
 	saveFailed: (error: string) =>
-		`Changes are visible but not saved. ${error} Select Retry saving.`,
+		`Changes are visible but not saved. ${error} Select "Retry saving".`,
 
 	// Notices and errors
 	newerSettings:
@@ -90,7 +90,7 @@ export const en = {
 		'Color settings could not be loaded. Saved data was kept; recover it before editing colors.',
 	updateFailed: 'Could not update colors.',
 	unsavedKept:
-		'Unsaved changes are kept. Try the action again, or select Retry saving in settings to save them.',
+		'Unsaved changes are kept. Try the action again, or select "Retry saving" in settings to save them.',
 	folderUnavailable:
 		'This folder is no longer available. Choose another folder.',
 	folderMoved: 'This folder moved or was deleted. Choose it again.',

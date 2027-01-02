@@ -43,6 +43,11 @@ with the terms and polite form of Obsidian's own
 [Spanish translation](https://github.com/obsidianmd/obsidian-translations/blob/master/translations/es.txt).
 Do not translate command, palette or focus IDs.
 
+Follow Obsidian's [interface text guidelines](https://docs.obsidian.md/plugins/releasing/guidelines)
+and [style guide](https://obsidian.md/help/style-guide): use sentence case and prefer "select" to "click". Lint checks the
+case of `en.ts`. The community directory's scanner skips `i18n` folders, so this
+local check is the only automated one for these files.
+
 ## Dependency updates
 
 [Dependabot](../.github/dependabot.yml) checks the pnpm workspace and pinned
