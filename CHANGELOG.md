@@ -2,10 +2,9 @@
 
 ## [0.3.0](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/compare/0.2.1...0.3.0) (2027-01-02)
 
-
 ### Features
 
-* add Spanish interface ([#29](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/issues/29)) ([de97af5](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/commit/de97af59e054ffc9dc315d8720e319bfd5a54606))
+- add Spanish interface ([#29](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/issues/29)) ([de97af5](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/commit/de97af59e054ffc9dc315d8720e319bfd5a54606))
 
 ## [0.2.1](https://github.com/JhojanL/obsidian-plugin-colors-for-folders-files-and-tabs/compare/0.2.0...0.2.1) (2027-01-01)
 
